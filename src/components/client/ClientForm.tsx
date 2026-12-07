@@ -29,6 +29,9 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { MissingContactDialog } from '@/components/client/MissingContactDialog'
+import { BreedCombobox } from '@/components/dog/BreedCombobox'
+import { fetchBreeds } from '@/lib/actions/breeds'
+import { PlusCircle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAction } from 'next-safe-action/hooks'
 
@@ -52,7 +55,27 @@ export function ClientForm({ open, onOpenChange, onSuccess, client }: ClientForm
   const isMobile = useIsMobile()
   const isEditing = !!client
   const [missingContactOpen, setMissingContactOpen] = useState(false)
-  const [pendingCreate, setPendingCreate] = useState<CreateClientFormData | null>(null)
+  const [pendingSubmit, setPendingSubmit] = useState<CreateClientFormData | UpdateClientFormData | null>(null)
+  // Primo cane nello stesso giro. Chiuso di default: chi inserisce solo il
+  // cliente non deve nemmeno vedere i campi.
+  const [showDogFields, setShowDogFields] = useState(false)
+  const [breedsList, setBreedsList] = useState<{ id: string; name: string }[]>([])
+
+  const { execute: loadBreeds } = useAction(fetchBreeds, {
+    onSuccess: ({ data }) => {
+      if (data?.breeds) setBreedsList(data.breeds)
+    },
+  })
+
+  function openDogFields() {
+    setShowDogFields(true)
+    if (breedsList.length === 0) loadBreeds({})
+  }
+
+  function closeDogFields() {
+    setShowDogFields(false)
+    form.setValue('dog', undefined)
+  }
 
   const form = useForm<CreateClientFormData | UpdateClientFormData>({
     resolver: zodResolver(isEditing ? updateClientSchema : createClientSchema),
@@ -71,9 +94,10 @@ export function ClientForm({ open, onOpenChange, onSuccess, client }: ClientForm
   })
 
   const { execute: executeCreate, isPending: isCreating } = useAction(createClient, {
-    onSuccess: () => {
-      toast.success('Cliente creato')
+    onSuccess: ({ data }) => {
+      toast.success(data?.dog ? `Cliente creato con ${data.dog.name}` : 'Cliente creato')
       form.reset()
+      setShowDogFields(false)
       onOpenChange(false)
       onSuccess()
     },
@@ -96,26 +120,27 @@ export function ClientForm({ open, onOpenChange, onSuccess, client }: ClientForm
 
   const isPending = isCreating || isUpdating
 
-  function onSubmit(data: CreateClientFormData | UpdateClientFormData) {
-    if (isEditing) {
-      executeUpdate(data as UpdateClientFormData)
-      return
-    }
+  function salva(data: CreateClientFormData | UpdateClientFormData) {
+    if (isEditing) executeUpdate(data as UpdateClientFormData)
+    else executeCreate(data as CreateClientFormData)
+  }
 
-    const createData = data as CreateClientFormData
-    if (!createData.nominativo.trim() || !createData.phone.trim()) {
-      setPendingCreate(createData)
+  function onSubmit(data: CreateClientFormData | UpdateClientFormData) {
+    // Vale anche in modifica: un cliente nato senza telefono deve poter essere
+    // risalvato, chiedendo di nuovo conferma invece di bloccare il salvataggio.
+    if (!data.nominativo.trim() || !data.phone.trim()) {
+      setPendingSubmit(data)
       setMissingContactOpen(true)
       return
     }
 
-    executeCreate(createData)
+    salva(data)
   }
 
   function onConfirmMissingContact() {
-    if (pendingCreate) {
-      executeCreate(pendingCreate)
-      setPendingCreate(null)
+    if (pendingSubmit) {
+      salva(pendingSubmit)
+      setPendingSubmit(null)
     }
   }
 
@@ -124,8 +149,15 @@ export function ClientForm({ open, onOpenChange, onSuccess, client }: ClientForm
       open={missingContactOpen}
       onOpenChange={setMissingContactOpen}
       onConfirm={onConfirmMissingContact}
+      isEditing={isEditing}
     />
   )
+
+  // Il form tiene l'unione dei due schemi, e il percorso annidato non e' nei
+  // tipi del ramo "modifica": si legge come leggono gia' il consenso.
+  const dogNameError = (
+    form.formState.errors as Record<string, { name?: { message?: string } }>
+  ).dog?.name?.message
 
   const formContent = (
     <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
@@ -224,6 +256,57 @@ export function ClientForm({ open, onOpenChange, onSuccess, client }: ClientForm
             {...form.register('notes')}
           />
         </div>
+      )}
+
+      {/* Primo cane: evita il secondo giro da "Cani" per il cane che il cliente
+          ha gia' adesso. Resta facoltativo, un cliente senza cane si salva. */}
+      {!isEditing && (
+        showDogFields ? (
+          <div className="flex flex-col gap-3 rounded-lg border p-3">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-medium">Cane (opzionale)</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="size-8 p-0"
+                onClick={closeDogFields}
+                aria-label="Non aggiungere il cane"
+              >
+                <X className="size-4" />
+              </Button>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="dog-name">Nome</Label>
+              <Input id="dog-name" placeholder="Es. Lola" {...form.register('dog.name')} />
+              {dogNameError && <p className="text-sm text-destructive">{dogNameError}</p>}
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label>Razza (opzionale)</Label>
+              <BreedCombobox
+                value={form.watch('dog.breedId') ?? null}
+                onChange={(val) => form.setValue('dog.breedId', val)}
+                breeds={breedsList}
+                isAdmin={false}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="dog-notes">Note sul cane (opzionale)</Label>
+              <Textarea
+                id="dog-notes"
+                placeholder="Indicazioni utili sul cane..."
+                rows={2}
+                maxLength={2000}
+                {...form.register('dog.notes')}
+              />
+            </div>
+          </div>
+        ) : (
+          <Button type="button" variant="outline" onClick={openDogFields}>
+            <PlusCircle className="mr-2 size-4" />
+            Aggiungi anche il cane
+          </Button>
+        )
       )}
 
       {!isEditing && (

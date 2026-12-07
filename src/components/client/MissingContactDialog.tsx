@@ -15,13 +15,16 @@ interface MissingContactDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
+  /** In modifica il cliente esiste gia': cambia solo come lo si racconta. */
+  isEditing?: boolean
 }
 
-/** Conferma richiesta quando si crea un cliente senza nominativo o senza telefono. */
+/** Conferma richiesta quando si salva un cliente senza nominativo o senza telefono. */
 export function MissingContactDialog({
   open,
   onOpenChange,
   onConfirm,
+  isEditing = false,
 }: MissingContactDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -29,7 +32,9 @@ export function MissingContactDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>Nominativo o telefono mancanti. Vuoi procedere?</AlertDialogTitle>
           <AlertDialogDescription>
-            Il cliente verrà creato senza i dati di contatto completi.
+            {isEditing
+              ? 'Il cliente verrà salvato senza i dati di contatto completi.'
+              : 'Il cliente verrà creato senza i dati di contatto completi.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

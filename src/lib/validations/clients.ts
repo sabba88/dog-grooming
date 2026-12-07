@@ -1,7 +1,11 @@
 import { z } from 'zod'
 
-// In creazione nominativo e telefono possono restare vuoti: la UI chiede
-// conferma esplicita prima di salvare un cliente con dati di contatto mancanti.
+// Nominativo e telefono possono restare vuoti, sia in creazione sia in modifica:
+// la UI chiede conferma esplicita prima di salvare un cliente con dati di
+// contatto mancanti. In modifica serve perche' un cliente nato senza telefono
+// altrimenti non si riuscirebbe piu' a risalvare, e qualunque altra modifica
+// (mail, co-intestatari, secondo recapito) resterebbe bloccata dietro un campo
+// che magari quel numero non ce l'ha proprio.
 const optionalNominativo = z
   .string()
   .refine((val) => val === '' || val.trim().length >= 2, {
@@ -27,14 +31,32 @@ export const createClientSchema = z.object({
   consent: z.boolean().refine((val) => val === true, {
     message: 'Devi accettare il trattamento dei dati personali',
   }),
+  // Primo cane, facoltativo: un cliente senza cane si salva come prima. Sta qui
+  // e non in una seconda chiamata perche' un cliente creato e un cane fallito
+  // lascerebbero a meta' proprio il giro che questa parte serve a evitare.
+  // Nome vuoto vuol dire "nessun cane": chi apre la sezione e cambia idea non
+  // deve restare bloccato da un errore su un campo che non voleva compilare.
+  // Niente preprocess/transform: cambierebbero il tipo in ingresso e il
+  // resolver del form non combacerebbe piu'. A scartarlo pensa l'azione.
+  dog: z
+    .object({
+      name: z.string(),
+      breedId: z.string().uuid().nullable().optional(),
+      notes: z.string().trim().max(2000, 'La nota non può superare 2000 caratteri').optional(),
+    })
+    .refine((d) => d.name.trim() === '' || d.name.trim().length >= 2, {
+      message: 'Il nome del cane deve avere almeno 2 caratteri',
+      path: ['name'],
+    })
+    .optional(),
 })
 
 export type CreateClientFormData = z.infer<typeof createClientSchema>
 
 export const updateClientSchema = z.object({
   id: z.string().uuid(),
-  nominativo: z.string().min(2, 'Il nominativo deve avere almeno 2 caratteri'),
-  phone: z.string().min(6, 'Il telefono deve avere almeno 6 caratteri'),
+  nominativo: optionalNominativo,
+  phone: optionalPhone,
   owner2: z.string().optional().or(z.literal('')),
   phone2: z.string().optional().or(z.literal('')),
   owner3: z.string().optional().or(z.literal('')),

@@ -7,7 +7,7 @@ import {
   addClientNoteSchema,
 } from '@/lib/validations/clients'
 import { db } from '@/lib/db'
-import { clients, clientNotes, dogs } from '@/lib/db/schema'
+import { clients, clientNotes, dogs, dogNotes } from '@/lib/db/schema'
 import { eq, and, isNull } from 'drizzle-orm'
 import { z } from 'zod'
 
@@ -43,7 +43,37 @@ export const createClient = authActionClient
       })
     }
 
-    return { client: newClient }
+    // Primo cane, se e' stato compilato: cosi' chi inserisce un cliente nuovo
+    // non deve rifare il giro da "Cani" per aggiungergli l'unico cane che ha.
+    // Nome vuoto = nessun cane: la sezione a video puo' essere stata aperta e
+    // poi lasciata in bianco, e quello non e' un cane da salvare.
+    const dogInput = parsedInput.dog?.name.trim() ? parsedInput.dog : null
+
+    let newDog: { id: string; name: string } | null = null
+    if (dogInput) {
+      const [dog] = await db
+        .insert(dogs)
+        .values({
+          name: dogInput.name.trim(),
+          breedId: dogInput.breedId || null,
+          sterilized: false,
+          clientId: newClient.id,
+          tenantId: ctx.tenantId,
+        })
+        .returning({ id: dogs.id, name: dogs.name })
+      newDog = dog
+
+      if (dogInput.notes?.trim()) {
+        await db.insert(dogNotes).values({
+          dogId: dog.id,
+          content: dogInput.notes.trim(),
+          authorId: ctx.userId,
+          tenantId: ctx.tenantId,
+        })
+      }
+    }
+
+    return { client: newClient, dog: newDog }
   })
 
 export const updateClient = authActionClient
