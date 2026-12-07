@@ -11,11 +11,12 @@ export async function getUsers(tenantId: string) {
       role: users.role,
       color: users.color,
       isActive: users.isActive,
+      sortOrder: users.sortOrder,
       createdAt: users.createdAt,
     })
     .from(users)
     .where(eq(users.tenantId, tenantId))
-    .orderBy(asc(users.name))
+    .orderBy(asc(users.sortOrder), asc(users.name))
 }
 
 export async function getUserById(userId: string, tenantId: string) {

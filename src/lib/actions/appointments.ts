@@ -236,7 +236,7 @@ async function findAlternativeStaff(
     .select({ id: users.id, name: users.name })
     .from(users)
     .where(and(eq(users.tenantId, tenantId), eq(users.isActive, true)))
-    .orderBy(asc(users.name))
+    .orderBy(asc(users.sortOrder), asc(users.name))
 
   return staffRows.filter(u => freeIds.includes(u.id)).slice(0, 3)
 }

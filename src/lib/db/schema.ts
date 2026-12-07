@@ -9,6 +9,10 @@ export const users = pgTable('users', {
   name: text('name').notNull(),
   role: userRoleEnum('role').notNull().default('collaborator'),
   color: text('color'),
+  // Ordine deciso a mano con cui escono le colonne dell'agenda e le tendine.
+  // Si parte dall'alfabetico (migration 0010) e poi lo cambia il negozio da
+  // Impostazioni. Chi nasce dopo va in fondo, non davanti a tutti.
+  sortOrder: integer('sort_order').notNull().default(0),
   tenantId: uuid('tenant_id').notNull(),
   isActive: boolean('is_active').notNull().default(true),
   createdAt: timestamp('created_at').defaultNow().notNull(),

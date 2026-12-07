@@ -4,7 +4,7 @@ import { authActionClient } from '@/lib/actions/client'
 import { createUserSchema, updateUserSchema } from '@/lib/validations/users'
 import { db } from '@/lib/db'
 import { users } from '@/lib/db/schema'
-import { eq, and } from 'drizzle-orm'
+import { eq, and, asc, sql } from 'drizzle-orm'
 import bcrypt from 'bcryptjs'
 import { z } from 'zod'
 
@@ -17,6 +17,14 @@ export const createUser = authActionClient
 
     const hashedPassword = await bcrypt.hash(parsedInput.password, 10)
 
+    // Chi arriva va in fondo. Col solo default 0 ogni collaboratore nuovo
+    // sarebbe comparso davanti a tutti nelle colonne dell'agenda, e chi lo
+    // inserisce non e' detto che vada a sistemare l'ordine.
+    const [ultimo] = await db
+      .select({ max: sql<number>`coalesce(max(${users.sortOrder}), 0)` })
+      .from(users)
+      .where(eq(users.tenantId, ctx.tenantId))
+
     try {
       const [newUser] = await db
         .insert(users)
@@ -28,6 +36,7 @@ export const createUser = authActionClient
           color: parsedInput.color ?? null,
           tenantId: ctx.tenantId,
           isActive: true,
+          sortOrder: (ultimo?.max ?? 0) + 1,
         })
         .returning({
           id: users.id,
@@ -106,6 +115,55 @@ export const updateUser = authActionClient
 const userIdSchema = z.object({
   userId: z.string().uuid(),
 })
+
+/**
+ * Sposta un collaboratore di un posto, scambiandolo con il vicino.
+ *
+ * Due aggiornamenti in fila e non una transazione: neon-http non fa
+ * transazioni interattive, e il caso peggiore qui sono due persone con lo
+ * stesso numero, che restano comunque in ordine alfabetico fra loro e si
+ * risistemano con un altro clic.
+ */
+export const moveUser = authActionClient
+  .schema(z.object({ userId: z.string().uuid(), direction: z.enum(['up', 'down']) }))
+  .action(async ({ parsedInput, ctx }) => {
+    if (ctx.role !== 'admin') {
+      throw new Error('Non autorizzato')
+    }
+
+    // L'elenco intero, nell'ordine che si vede a video: il vicino e' quello
+    // della riga sopra o sotto, non "il numero piu' vicino", che con numeri
+    // uguali non vorrebbe dire niente.
+    const elenco = await db
+      .select({ id: users.id, sortOrder: users.sortOrder, name: users.name })
+      .from(users)
+      .where(eq(users.tenantId, ctx.tenantId))
+      .orderBy(asc(users.sortOrder), asc(users.name))
+
+    const i = elenco.findIndex((u) => u.id === parsedInput.userId)
+    if (i === -1) throw new Error('Utente non trovato')
+
+    const j = parsedInput.direction === 'up' ? i - 1 : i + 1
+    if (j < 0 || j >= elenco.length) return { moved: false }
+
+    // Si rinumera l'elenco intero, non si scambiano i due numeri. Scambiarli
+    // basterebbe solo se i numeri fossero 1..n senza buchi ne' ripetizioni, e
+    // non e' garantito: una disattivazione, un riempimento non passato o due
+    // numeri uguali e il risultato sposterebbe anche persone che nessuno ha
+    // toccato. Rinumerare e' qualche riga in piu' da scrivere - qui si parla
+    // di una manciata di collaboratori - e rimette a posto anche quelli.
+    const nuovo = [...elenco]
+    const [spostato] = nuovo.splice(i, 1)
+    nuovo.splice(j, 0, spostato)
+
+    for (const [posizione, u] of nuovo.entries()) {
+      if (u.sortOrder === posizione + 1) continue
+      await db.update(users).set({ sortOrder: posizione + 1, updatedAt: new Date() })
+        .where(and(eq(users.id, u.id), eq(users.tenantId, ctx.tenantId)))
+    }
+
+    return { moved: true }
+  })
 
 export const deactivateUser = authActionClient
   .schema(userIdSchema)

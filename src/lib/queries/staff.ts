@@ -24,7 +24,7 @@ export async function getActiveUsers(tenantId: string) {
     })
     .from(users)
     .where(and(eq(users.tenantId, tenantId), eq(users.isActive, true)))
-    .orderBy(asc(users.name))
+    .orderBy(asc(users.sortOrder), asc(users.name))
 }
 
 export async function getUserAssignments(userId: string, tenantId: string) {

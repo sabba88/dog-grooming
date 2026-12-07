@@ -22,11 +22,11 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { UserForm } from '@/components/user/UserForm'
-import { deactivateUser, reactivateUser } from '@/lib/actions/users'
+import { deactivateUser, moveUser, reactivateUser } from '@/lib/actions/users'
 import { toast } from 'sonner'
 import { useAction } from 'next-safe-action/hooks'
 import { useRouter } from 'next/navigation'
-import { Plus, Pencil, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, Plus, Pencil, Users } from 'lucide-react'
 
 interface User {
   id: string
@@ -64,6 +64,13 @@ export function UserList({ users, currentUserId }: UserListProps) {
     }
   )
 
+  const { execute: execMove, isPending: isMoving } = useAction(moveUser, {
+    onSuccess: () => router.refresh(),
+    onError: (error) => {
+      toast.error(error.error?.serverError || "Errore durante lo spostamento")
+    },
+  })
+
   const { execute: execReactivate, isPending: isReactivating } = useAction(
     reactivateUser,
     {
@@ -91,7 +98,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
     router.refresh()
   }
 
-  const isActionPending = isDeactivating || isReactivating
+  const isActionPending = isDeactivating || isReactivating || isMoving
 
   return (
     <div className="flex flex-col gap-6">
@@ -99,7 +106,8 @@ export function UserList({ users, currentUserId }: UserListProps) {
         <div>
           <h1 className="text-2xl font-semibold text-foreground">Gestione Utenze</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Chi lavora in salone, con il colore che lo distingue in agenda
+            Chi lavora in salone, con il colore che lo distingue in agenda.
+            L&apos;ordine di questo elenco e&apos; quello delle colonne in agenda e delle tendine.
           </p>
         </div>
         <Button onClick={handleNew}>
@@ -113,6 +121,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
         <Table>
           <TableHeader>
             <TableRow className="bg-muted/50 hover:bg-muted/50">
+              <TableHead className="w-20">Ordine</TableHead>
               <TableHead>Nome</TableHead>
               <TableHead>Username</TableHead>
               <TableHead>Ruolo</TableHead>
@@ -121,8 +130,32 @@ export function UserList({ users, currentUserId }: UserListProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.map((user) => (
+            {users.map((user, i) => (
               <TableRow key={user.id}>
+                <TableCell>
+                  <div className="flex items-center">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="size-8 p-0"
+                      onClick={() => execMove({ userId: user.id, direction: 'up' })}
+                      disabled={i === 0 || isActionPending}
+                      aria-label={`Sposta ${user.name} piu' su`}
+                    >
+                      <ChevronUp className="size-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="size-8 p-0"
+                      onClick={() => execMove({ userId: user.id, direction: 'down' })}
+                      disabled={i === users.length - 1 || isActionPending}
+                      aria-label={`Sposta ${user.name} piu' giu'`}
+                    >
+                      <ChevronDown className="size-4" />
+                    </Button>
+                  </div>
+                </TableCell>
                 <TableCell className="font-medium text-foreground">
                   <div className="flex items-center gap-2">
                     {user.color && (
