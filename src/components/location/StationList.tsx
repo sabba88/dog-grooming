@@ -67,7 +67,7 @@ export function StationList({
       locationName,
       station.name,
       station.servicesCount,
-      isIncomplete(station) ? 'Da completare' : 'Prenotabile',
+      isIncomplete(station) ? 'Incompleta' : 'Prenotabile',
     ])
     // Il nome della sede nel nome del file va ripulito: spazi, accenti e
     // soprattutto le barre, che su Windows non sono ammesse in un nome di file.

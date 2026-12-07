@@ -27,7 +27,7 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` | **avanti di `uat`** | lotto 1, lotto 2 e questo documento |
+| `dev` | **avanti di `uat`** | lotti 1, 2 e 3 e questo documento |
 | `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
@@ -36,8 +36,8 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-I **lotti 1 e 2 invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio non
-vede niente finché non si rilascia. Per sapere quanto `dev` è avanti:
+I **lotti 1, 2 e 3 invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio
+non vede niente finché non si rilascia. Per sapere quanto `dev` è avanti:
 `git rev-list --count origin/uat..dev`. E il lotto 2 porta una **migration**:
 vedi 2D.
 
@@ -142,7 +142,10 @@ Lui scrive "credo sia stato fatto": fatto, e meglio di come lo chiedeva.
 
 Stesso componente in "Nuovo Appuntamento" e in "Nuova prenotazione".
 
-### 7) Esporta in Excel anche le altre tabelle — 🟡 PARZIALE
+### 7) Esporta in Excel anche le altre tabelle — ✅ FATTO il 07/12 *(su `dev`)*
+
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 3.
 
 Fatte tre (commit `47996d4`), CSV con `;` e BOM UTF-8 che Excel italiano apre
 con un doppio click:
@@ -618,7 +621,7 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
 
 ### Lotto 3 — Export mancanti — ✅ fatto il 07/12/2026
 
-**3A. Esporta sulle altre sei tabelle** (P7) — ✅ *fatto*
+**3A. Esporta sulle tabelle che ne erano prive** (P7) — ✅ *fatto*
 
 Commit `fd0d21d`. Il pulsante c'era su clienti, cani e agenda; ora è su tutte e
 nove le tabelle. Verificati uno per uno a video, confrontando il numero di righe
@@ -647,13 +650,20 @@ Le scelte che non erano scontate:
   ordina e si filtra, un colore no — e la durata dei servizi in minuti, un numero
   su cui si può contare
 - **Le postazioni** si esportano una sede per volta, dalla pagina della sede dove
-  si vedono. La sede sta dentro il file e nel nome del file
+  si vedono. La sede sta dentro il file e nel nome del file. Lo stato usa le
+  parole della pastiglia a video, "Incompleta" e "Prenotabile": il caso
+  "Incompleta" non l'ho potuto provare con dati veri, perché su sviluppo tutte e
+  tre le postazioni hanno servizi
 - **I turni**: il file ricalca la griglia casella per casella. Dove c'è un turno
   assegnato escono i turni; dove non c'è niente ma esiste una ricorrenza, a video
   compare il suggerimento tratteggiato e nel file esce con "Da ricorrenza" nella
   colonna Tipo. **Restano fuori** gli orari che la griglia propone solo perché il
   negozio è aperto: sono un invito ad aggiungere un turno, non turni di qualcuno,
-  e metterli nel file significherebbe inventare turni che nessuno ha assegnato
+  e metterli nel file significherebbe inventare turni che nessuno ha assegnato.
+  Le ore da ricorrenza invece nel file ci sono, e vanno contate: l'agenda le
+  tratta già come turni veri (`queries/staff.ts:217`, stessa regola — se non c'è
+  un turno assegnato vale la ricorrenza), quindi escluderle farebbe dire al file
+  una cosa diversa da quella che il gestionale usa per riempire le colonne
 - il nome del file dei turni porta la settimana, non il giorno in cui si scarica:
   di settimane se ne esportano più d'una e i file devono restare distinguibili
 

@@ -189,9 +189,9 @@ export function BreedList({ breeds }: BreedListProps) {
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {breed.coatType || breed.sizeType ? (
                     <>
-                      {breed.sizeType && `Taglia ${breed.sizeType === 'toy' ? 'Toy' : breed.sizeType === 'small' ? 'Piccola' : breed.sizeType === 'medium' ? 'Media' : breed.sizeType === 'large' ? 'Grande' : 'Gigante'}`}
+                      {breed.sizeType && `Taglia ${taglia(breed)}`}
                       {breed.coatType && breed.sizeType && ' · '}
-                      {breed.coatType && `Pelo ${breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : 'Lungo'}`}
+                      {breed.coatType && `Pelo ${pelo(breed)}`}
                     </>
                   ) : (
                     'Taglia e pelo non indicati'
