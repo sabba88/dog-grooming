@@ -27,17 +27,17 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` = `origin/dev` | `5ac0f70` | tutto il lavoro |
-| `uat` = `origin/uat` | `5ac0f70` | **stesso commit di dev**, pushato |
+| `dev` | **6 commit avanti**, solo in locale | il lotto 1 e questo documento |
+| `origin/dev` = `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
-`git rev-parse uat origin/uat dev origin/dev` restituisce quattro volte lo stesso
-sha, quindi il lavoro è **pushato su `uat`**. Il deploy Vercel parte da solo al
-push su quel ramo, ma **che sia andato non l'ho verificato**: prima di scrivergli
-conviene aprire UAT e controllare.
+Fino a `5ac0f70` il lavoro è **pushato su `uat`**: il deploy Vercel parte da solo
+al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
+che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
+Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-Dato questo, tutto ciò che qui sotto è marcato FATTO dovrebbe essere già visibile
-a Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
+Il **lotto 1 invece no**: è su `dev` in locale, non ancora pushato e non su
+`uat`. Maurizio non lo vede finché non si rilascia.
 
 ---
 
@@ -197,7 +197,7 @@ tabelle. Da fare guardando che l'agenda regga: lì lo spazio è contato.
 
 ## ANOMALIE
 
-### 1) La durata ipotizzata in prenotazione deve restare in pianificazione — 🟡 CAUSA TROVATA
+### 1) La durata ipotizzata in prenotazione deve restare in pianificazione — ✅ FATTO il 07/12 *(su `dev`)*
 
 Il passaggio dei dati **funziona**: la prenotazione salva durata e servizio
 sull'appuntamento (`lib/actions/bookings.ts:105-117`), e in pianificazione il
@@ -237,7 +237,7 @@ difetto**:
 Quindi il "viceversa" **è già a posto**, e l'anomalia 1 si chiude con la sola
 correzione della durata.
 
-### 2) Mettendo la postazione non si porta dietro tempo e servizio — ❌ CAUSA TROVATA *(percorso confermato)*
+### 2) Mettendo la postazione non si porta dietro tempo e servizio — ✅ FATTO il 07/12 *(su `dev`)*
 
 Il percorso è il pulsante **"Posiziona" del vassoio "Da pianificare"**.
 
@@ -274,7 +274,7 @@ lo stesso `AppointmentForm` in `mode="edit"` con gli `initialValues` che
 `AppointmentDetail.tsx:269-290` costruisce già, invece di far partire la posa
 interattiva.
 
-### 3) Da clienti, inserire anche il cane senza fare due giri — ❌ DA FARE
+### 3) Da clienti, inserire anche il cane senza fare due giri — ✅ FATTO il 07/12 *(su `dev`)*
 
 - `components/client/ClientForm.tsx` — non contiene nessun campo del cane
 
@@ -282,7 +282,7 @@ Il "cliente + cane in un colpo solo" esiste **solo** nel percorso appuntamento
 (`QuickClientForm.tsx` + `QuickDogForm.tsx`). Lui dice "su clienti", quindi
 quello non conta: va portato nella scheda di `/clients`.
 
-### 4) Cliente senza telefono: fai completare tutto il resto — 🟡 PARZIALE
+### 4) Cliente senza telefono: fai completare tutto il resto — ✅ FATTO il 07/12 *(su `dev`)*
 
 - ✅ in **creazione** telefono e nominativo possono restare vuoti:
   `lib/validations/clients.ts:5-19` (`optionalNominativo`, `optionalPhone`), col
@@ -298,7 +298,7 @@ esattamente "fai completare comunque tutti gli altri inserimenti".
 Correzione piccola: in `updateClientSchema` rendere facoltativi gli stessi due
 campi che lo sono in creazione, tenendo la segnalazione.
 
-### 5) Ricerca per numero di telefono — ❌ DA FARE *(confermato: vuole la sequenza)*
+### 5) Ricerca per numero di telefono — ✅ FATTO il 07/12 *(su `dev`)*
 
 Oggi il telefono si cerca **per frammento** ("contiene"), scelta deliberata del
 commit `5ffa99a`. Maurizio la segnala come anomalia e vuole il match **dalla
@@ -313,11 +313,11 @@ comportano in modo diverso:
 - `components/client/ClientList.tsx:172` — `c.phone.includes(filterTelefono)`
   → `startsWith`
 
-> ⚠️ **Attenzione prima di farlo.** Se nei dati di UAT ci sono numeri salvati con
-> il prefisso internazionale o con spazi ("+39 335...", "335 788..."), col match
-> dall'inizio **smettono di uscire** cercando "335". Vale la pena normalizzare
-> (togliere spazi e prefisso) da tutti e due i lati del confronto, altrimenti il
-> rimedio è peggio del male. Da guardare sui dati veri prima di toccare il codice.
+> ⚠️ **La trappola c'era, i dati l'hanno esclusa.** Se nei numeri di UAT ce ne
+> fossero stati con prefisso internazionale o spazi ("+39 335...", "335 788..."),
+> col match dall'inizio avrebbero smesso di uscire cercando "335". Guardati prima
+> di toccare il codice: **1102 numeri, nessuno** con spazi, prefisso o
+> separatori. Nessuno resta fuori, e non serve normalizzare.
 
 ### 6) Semplificare la tabella razze MIX — ⚠️ APERTO, serve una decisione
 
@@ -354,17 +354,19 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | P8 | invertire Pelo/Taglia | ❌ da fare *(solo etichette)* |
 | P9 | tornare indietro da clienti | ❌ da fare |
 | P10 | caratteri più grandi | ❌ da fare |
-| A1 | durata prenotazione↔pianificazione | 🟡 due difetti trovati |
-| A2 | postazione non porta tempo/servizio | ❌ da fare *(Posiziona apre il form)* |
-| A3 | cliente + cane in un giro | ❌ da fare |
-| A4 | cliente senza telefono | 🟡 creazione sì, modifica no |
-| A5 | ricerca telefono | ❌ da fare *(vuole la sequenza)* |
+| A1 | durata prenotazione↔pianificazione | ✅ fatto *(07/12, su dev)* |
+| A2 | postazione non porta tempo/servizio | ✅ fatto *(07/12, su dev)* |
+| A3 | cliente + cane in un giro | ✅ fatto *(07/12, su dev)* |
+| A4 | cliente senza telefono | ✅ fatto *(07/12, su dev)* |
+| A5 | ricerca telefono | ✅ fatto *(07/12, su dev)* |
 | A6 | razze MIX | ⚠️ serve decisione |
 
-**Fatto: 1** (P6) — **parziali: 3** (P7, A1, A4) — **da fare: 11** — **in attesa
-di una decisione: 1** (A6).
+**Fatto: 6** (P6 da prima; A1, A2, A3, A4, A5 il 07/12, su `dev` e non ancora su
+`uat`) — **parziale: 1** (P7) — **da fare: 8** (P1, P2, P3, P4, P5, P8, P9, P10)
+— **in attesa di una decisione: 1** (A6).
 
-Punti non chiusi: **15 su 16**.
+Punti non chiusi: **10 su 16**. Tutte e sei le ANOMALIE sono chiuse tranne A6,
+che aspetta una risposta sua: è il blocco che lo rallentava ogni giorno.
 
 ---
 
@@ -383,14 +385,17 @@ gli stessi file si fanno in un colpo solo.
 ### Lotto 1 — Le anomalie che bloccano l'uso quotidiano — ✅ fatto il 07/12/2026
 
 Tutti e cinque i punti implementati e verificati a video sul database di
-sviluppo. Cinque commit su `dev`, non ancora portati su `uat`:
+sviluppo. Su `dev` in locale, non ancora pushati e non su `uat`:
 
 | | punto | commit |
 |---|---|---|
-| 1A | durata che non si perde più | `480c25c` |
+| 1A | durata che non si perde più | `480c25c`, corretto da `a84c2d8` |
 | 1B | "Posiziona" apre il form | `f6bd30c` |
 | 1C | telefono dalla sequenza iniziale | `83171c0` |
 | 1D + 1E | cliente senza telefono, e cane nello stesso form | `cb1a9cd` |
+
+Sei commit in tutto: i cinque dei punti più `a84c2d8`, che corregge una
+regressione del 1A (vedi lì).
 
 `npx tsc --noEmit` pulito, 52 test verdi, eslint senza errori (restano due
 avvisi `react-hooks/exhaustive-deps` preesistenti su effetti non toccati).
@@ -399,17 +404,38 @@ avvisi `react-hooks/exhaustive-deps` preesistenti su effetti non toccati).
 **1A. La durata ipotizzata non si perde più** (A1) — ✅ *fatto*
 
 Risolto con una bandiera `durationIsManual` in `AppointmentForm`, speculare a
-`priceIsManual` che il form già aveva:
+`priceIsManual` che il form già aveva. `handleServiceChange` applica la durata di
+listino **solo se è spenta**.
 
-- si accende quando la durata arriva da prenotazione o da un appuntamento
-  esistente (`:270-279`) e quando qualcuno la scrive a mano (`:769`)
-- si spegne quando si cambia postazione o si svuota il form, dove la durata
-  torna a 0
-- `handleServiceChange` applica la durata di listino **solo se è spenta**
+Quando è accesa, e qui la prima versione sbagliava:
 
-Il "viceversa" non andava toccato (vedi anomalia 1). Verificato a video: con una
-prenotazione a 90 minuti, scegliendo poi un servizio da 30 la durata è rimasta
-90; e in un appuntamento nuovo lo stesso servizio continua a portare i suoi 30.
+- **non** per ogni appuntamento che si apre in modifica. Dandola per manuale
+  sempre, la durata di *qualunque* appuntamento già pianificato restava
+  bloccata: si cambiava servizio e il tempo non seguiva più. Era una regressione,
+  non il punto di Maurizio.
+- si accende se **non c'è ancora un servizio** (la prenotazione presa al
+  telefono) o se la durata **non coincide** con quella di listino del servizio
+  già scelto: in tutti e due i casi l'ha decisa una persona
+- si accende quando qualcuno la scrive a mano
+- si spegne solo svuotando il cliente, cioè quando il form riparte da zero
+
+Seconda correzione, sullo stesso punto: cambiando postazione il form azzerava la
+durata. Il servizio sì, perché il listino cambia da postazione a postazione; la
+durata no, che è il tempo promesso al cliente. Chi posizionava una prenotazione
+scegliendo **prima** la postazione perdeva il tempo ipotizzato un attimo prima di
+scegliere il servizio — cioè proprio nel giro che questa correzione attraversa.
+
+Il "viceversa" non andava toccato (vedi anomalia 1).
+
+Verificato a video, tutti e quattro i casi:
+
+- prenotazione a 90 min → Posiziona → **prima la postazione**, poi un servizio da
+  30 → durata **90**, salvata e riletta come `10:00 – 11:30 (1h 30min)`
+- appuntamento nuovo → servizio da 30 → durata **30**, il listino si applica
+- appuntamento già pianificato a 30 con un servizio da 30 → si cambia a un
+  servizio da 1h → durata **60**, segue il nuovo servizio
+- la prenotazione si completa davvero: dopo il salvataggio restava da assegnare
+  solo il collaboratore, che è facoltativo
 
 **1B. "Posiziona" apre il form invece di spostare e basta** (A2) — ✅ *fatto*
 
@@ -424,12 +450,14 @@ prenotazione a 90 minuti, scegliendo poi un servizio da 30 la durata è rimasta
 
 **1C. Ricerca telefono dalla sequenza iniziale** (A5) — ✅ *fatto*
 
-- **prima**: guardare su UAT come sono scritti i numeri (prefisso? spazi?)
-- `lib/queries/clients.ts:224-229` da `%x%` a `x%`, su `phone`, `phone2`, `phone3`
-- `components/client/ClientList.tsx:172` da `includes` a `startsWith`
-- se i numeri non sono uniformi, normalizzare da entrambi i lati del confronto
-- verifica: cercare un numero per cui oggi funziona il pezzo centrale, e
-  controllare che l'inizio continui a funzionare
+- guardati prima i numeri di UAT: 1102, tutti senza spazi né prefisso, quindi
+  nessuna normalizzazione
+- `lib/queries/clients.ts` da `%x%` a `x%`, su `phone`, `phone2`, `phone3`
+- `components/client/ClientList.tsx` da `includes` a `startsWith`, e su tutti e
+  tre i recapiti: guardava solo il primo, mentre la ricerca del form appuntamento
+  li guarda tutti
+- verificato: "5893" (pezzo centrale) ora dà 0 risultati, "3355" ne dà 6 in
+  elenco e 8 righe via API, tutti che iniziano per 3355
 
 **1D. Il cliente senza telefono si può continuare a modificare** (A4) — ✅ *fatto*
 
@@ -523,10 +551,10 @@ stanno su `MIX`.
 4. **Lotto 4** — i due grossi, con le bozze davanti
 5. **Lotto 5** — MIX, quando arrivano le sigle
 
-I lotti 1 e 2 insieme chiudono **11 punti su 15** ancora aperti (A1, A2, A3, A4,
-A5, P1, P2, P4, P8, P9, P10) e sono circa due settimane di lavoro. Vale la pena
-rilasciarli su UAT in blocco e fargli ripopolare l'agenda da lì, come chiede,
-senza aspettare il lotto 4.
+Il lotto 1 ha già chiuso 5 punti (A1, A2, A3, A4, A5). Il lotto 2 ne chiude altri
+6 (P1, P2, P4, P8, P9, P10) in circa una settimana. Vale la pena portare i due
+lotti su `uat` in blocco e fargli ripopolare l'agenda da lì, come chiede, senza
+aspettare il lotto 4.
 
 ### Vecchi punti ancora aperti (mail 16-17/09/2026)
 
