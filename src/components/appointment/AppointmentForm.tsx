@@ -125,6 +125,10 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
   const [priceEur, setPriceEur] = useState<string>('')
   const [basePriceForMatrix, setBasePriceForMatrix] = useState<number | null>(null)
   const [priceIsManual, setPriceIsManual] = useState<boolean>(false)
+  // Come priceIsManual, ma per la durata: una durata decisa da una persona
+  // (scritta a mano, o gia' ipotizzata in prenotazione e portata fin qui) non
+  // deve essere sovrascritta da quella di listino quando si sceglie il servizio.
+  const [durationIsManual, setDurationIsManual] = useState<boolean>(false)
   const [priceHint, setPriceHint] = useState<PriceHintState>(null)
   // Chi ha fatto il cane l'ultima volta, e a quanto: riferimento per chi prenota.
   const [lastVisit, setLastVisit] = useState<LastDogVisit | null>(null)
@@ -270,6 +274,9 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
   if (editValues && !editInitialized && selectedDogId === editValues.dogId && services.length > 0) {
     setSelectedServiceId(editValues.serviceId)
     setDuration(editValues.duration)
+    // La durata arriva dalla prenotazione o dall'appuntamento esistente: e' una
+    // scelta gia' fatta, non un default. Scegliere il servizio non la azzera.
+    setDurationIsManual(true)
     // Senza prezzo si lascia il campo vuoto: lo valorizzera' la scelta del servizio.
     if (editValues.price !== null) {
       setPriceEur(String(Math.round(editValues.price / 100)))
@@ -332,6 +339,7 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
     setSelectedStationId(stationId)
     setSelectedServiceId(null)
     setDuration(0)
+    setDurationIsManual(false)
     setPriceEur('')
     setBasePriceForMatrix(null)
     setPriceIsManual(false)
@@ -350,7 +358,9 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
     setPriceIsManual(false)
     const service = services.find((s) => s.id === serviceId)
     if (!service) return
-    setDuration(service.duration)
+    // La durata di listino si applica solo se nessuno ne ha gia' scelta una:
+    // altrimenti il tempo ipotizzato in prenotazione andrebbe perso proprio qui.
+    if (!durationIsManual) setDuration(service.duration)
     const dog = dogs.find(d => d.id === selectedDogId)
     if (dog) {
       const { coat, size } = getEffectiveCoatSize(dog)
@@ -611,6 +621,7 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
                 setSelectedStationId(null)
                 setSelectedServiceId(null)
                 setDuration(0)
+                setDurationIsManual(false)
                 setPriceEur('')
                 setBasePriceForMatrix(null)
                 setPriceIsManual(false)
@@ -764,6 +775,7 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
               onChange={(e) => {
                 const newDuration = parseInt(e.target.value) || 0
                 setDuration(newDuration)
+                setDurationIsManual(true)
                 setBusinessError(null)
                 if (basePriceForMatrix !== null && !priceIsManual) {
                   const service = services.find(s => s.id === selectedServiceId)
