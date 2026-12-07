@@ -72,7 +72,6 @@ export function AppointmentDetail({
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [serviceNotes, setServiceNotes] = useState<ServiceNote[]>([])
-  const [editingStaff, setEditingStaff] = useState(false)
   const [selectedUserId, setSelectedUserId] = useState<string>('')
   const [activeUsers, setActiveUsers] = useState<{ id: string; name: string }[]>([])
   // Il dettaglio viene smontato alla chiusura, quindi il valore iniziale basta:
@@ -157,7 +156,6 @@ export function AppointmentDetail({
         return
       }
       toast.success('Collaboratore aggiornato')
-      setEditingStaff(false)
       loadDetail({ id: appointmentId })
       onUpdated?.()
     },
@@ -364,38 +362,12 @@ export function AppointmentDetail({
             <span className="text-sm text-muted-foreground">Da definire</span>
           )}
         </div>
-        <div className="flex items-start gap-2">
-          <span className="text-sm text-muted-foreground w-24 pt-1">Persona</span>
-          {editingStaff ? (
-            <div className="flex items-center gap-2 flex-1">
-              <Select value={selectedUserId} onValueChange={setSelectedUserId}>
-                <SelectTrigger className="h-8 text-sm flex-1">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {activeUsers.map((u) => (
-                    <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Button
-                size="sm"
-                disabled={isReassigning || selectedUserId === appointment.userId}
-                onClick={() => executeReassignStaff({ id: appointmentId, userId: selectedUserId })}
-              >
-                {isReassigning ? <Loader2 className="size-4 animate-spin" /> : 'Salva'}
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => { setEditingStaff(false); setSelectedUserId(appointment.userId ?? '') }}>
-                Annulla
-              </Button>
-            </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-muted-foreground w-24">Persona</span>
+          {appointment.userName ? (
+            <span className="text-sm font-medium">{appointment.userName}</span>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-medium">{appointment.userName ?? 'Non assegnato'}</span>
-              <Button size="sm" variant="ghost" className="px-2 text-xs text-muted-foreground" onClick={() => setEditingStaff(true)}>
-                {appointment.userName ? 'Cambia' : 'Assegna'}
-              </Button>
-            </div>
+            <span className="text-sm text-muted-foreground">Non assegnato</span>
           )}
         </div>
 
@@ -464,7 +436,29 @@ export function AppointmentDetail({
               {lastVisit.userName ? ` · ${lastVisit.userName}` : ''}
             </p>
           )}
-          <div className="mt-3 flex items-end gap-2">
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <div>
+              <Label htmlFor="ad-close-staff" className="mb-1 block text-xs text-muted-foreground">
+                Persona
+              </Label>
+              <Select
+                value={selectedUserId}
+                onValueChange={(v) => {
+                  setSelectedUserId(v)
+                  executeReassignStaff({ id: appointmentId, userId: v })
+                }}
+                disabled={isReassigning}
+              >
+                <SelectTrigger id="ad-close-staff" className="h-9 w-40 text-sm">
+                  <SelectValue placeholder="Non assegnato" />
+                </SelectTrigger>
+                <SelectContent>
+                  {activeUsers.map((u) => (
+                    <SelectItem key={u.id} value={u.id}>{u.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
             <div>
               <Label htmlFor="ad-close-price" className="mb-1 block text-xs text-muted-foreground">
                 Prezzo
