@@ -27,7 +27,7 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` (locale) | **15 commit avanti di `uat`**, 6 avanti di `origin/dev` | lotto 1, lotto 2 e questo documento |
+| `dev` | **avanti di `uat`** | lotto 1, lotto 2 e questo documento |
 | `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
@@ -36,10 +36,10 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-I **lotti 1 e 2 invece no**. Il lotto 1 è su `origin/dev` dal 07/12; il **lotto 2
-e questo documento sono ancora solo sul computer**, nemmeno pushati. In nessuno
-dei due casi Maurizio vede niente finché non si rilascia su `uat`. E il lotto 2
-porta una **migration**: vedi 2D.
+I **lotti 1 e 2 invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio non
+vede niente finché non si rilascia. Per sapere quanto `dev` è avanti:
+`git rev-list --count origin/uat..dev`. E il lotto 2 porta una **migration**:
+vedi 2D.
 
 ---
 
@@ -408,7 +408,7 @@ gli stessi file si fanno in un colpo solo.
 ### Lotto 1 — Le anomalie che bloccano l'uso quotidiano — ✅ fatto il 07/12/2026
 
 Tutti e cinque i punti implementati e verificati a video sul database di
-sviluppo. Su `dev`, pushati su `origin/dev` il 07/12, **non su `uat`**:
+sviluppo. Su `dev`, **non su `uat`**:
 
 | | punto | commit |
 |---|---|---|
@@ -497,16 +497,15 @@ Verificato a video, tutti e quattro i casi:
 
 ### Lotto 2 — Le cose piccole che si vedono subito — ✅ fatto il 07/12/2026
 
-Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Sono su
-`dev` **sul computer e basta**: non ancora pushati su `origin/dev`, tanto meno
-su `uat`.
+Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Su `dev`,
+**non su `uat`**.
 
 | | punto | commit |
 |---|---|---|
 | 2A | caratteri delle tabelle e Taglia prima del Pelo | `09ba2c3` |
 | 2C | dall'elenco clienti si torna dov'eri | `b9ad84a` |
 | 2D | ordine dei collaboratori | `90bdeb2` |
-| 2B | tendina collaboratore nella chiusura | `5b863b1`, corretto da `864a4d4` |
+| 2B | tendina collaboratore nella chiusura | `5b863b1`, corretto da `864a4d4` e `841ff49` |
 
 `npx tsc --noEmit` pulito, 52 test verdi, `npm run build` passato. Eslint: nessun
 errore nuovo (restano un errore e tredici avvisi preesistenti, in file non
@@ -587,8 +586,9 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
   ripetuti lo scambio avrebbe spostato anche persone che nessuno ha toccato
 - chi viene creato adesso prende l'ultimo posto: col solo `default 0` ogni
   collaboratore nuovo sarebbe comparso **davanti a tutti** in agenda
-- niente frecce nelle schede mobili di quella pagina: l'ordine si legge, si
-  cambia da desktop
+- le frecce ci sono anche nelle schede del telefono (`841ff49`): all'inizio no, e
+  sotto i 768px l'ordine si sarebbe potuto solo leggere. Provato a 375px: le
+  schede si riordinano e la pagina non deborda
 - ⚠️ **P2 resta a metà.** Il filtro delle colonne di chi non è in turno
   (`ScheduleGrid.tsx:151`) non è stato toccato: è la sua domanda ancora aperta, e
   finché non risponde le colonne continuano a spostarsi di giorno in giorno
@@ -606,12 +606,16 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
 - verificato su un appuntamento di prova, poi cancellato: tendina nell'ordine
   nuovo, scelgo Federica, si salva da sola, la riga in alto la segue, e a chiuso
   "Persona Federica" è ancora lì
-- **corretto strada facendo** (`864a4d4`): salvando scegliendo, la tendina si
-  muoveva prima che il salvataggio fosse andato. Scegliendo una persona già
-  occupata a quell'ora e poi annullando la conferma, restava a video il nome
-  scelto mentre la riga "Persona" diceva ancora "Non assegnato". Provato con due
-  appuntamenti alle 14:00 dell'8 dicembre, poi cancellati: ora dopo l'annulla
-  tornano d'accordo, tutte e due su "Non assegnato"
+- **corretto strada facendo, due volte.** Salvando scegliendo, la tendina si
+  muoveva prima che il salvataggio fosse andato, e la conferma per le
+  sovrapposizioni apriva due strade in cui restava su un nome mai salvato.
+  `864a4d4`: annullando la conferma restava a video il nome scelto mentre la
+  riga "Persona" diceva ancora "Non assegnato". `841ff49`: confermando, il
+  dialogo si chiude nello stesso clic e il controllo appena scritto leggeva uno
+  stato non ancora aggiornato, rimettendo la tendina sul collaboratore vecchio
+  mentre il salvataggio riusciva. Provati tutti e due a video su appuntamenti in
+  contemporanea, poi cancellati: ora tendina e riga "Persona" dicono la stessa
+  cosa in entrambi i casi
 
 ### Lotto 3 — Export mancanti
 
