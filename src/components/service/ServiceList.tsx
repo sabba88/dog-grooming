@@ -26,7 +26,8 @@ import { formatPrice, formatDuration } from '@/lib/utils/formatting'
 import { toast } from 'sonner'
 import { useAction } from 'next-safe-action/hooks'
 import { useRouter } from 'next/navigation'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Download, Plus, Pencil, Trash2 } from 'lucide-react'
+import { buildCsv, csvFilename, csvPrice, downloadCsv } from '@/lib/utils/csv'
 
 interface Service {
   id: string
@@ -64,6 +65,20 @@ export function ServiceList({ services, role }: ServiceListProps) {
     }
   )
 
+  // "Tariffa base" con le parole della tabella: il prezzo vero esce dalla matrice
+  // pelo x taglia, e chiamarlo "prezzo" farebbe credere che sia quello pagato.
+  // La durata in minuti e non "1h 30min": nel file serve un numero su cui contare.
+  function handleExport() {
+    const headers = ['Nome', 'Tariffa base', 'Durata (min)', 'Maggiorazione ogni 30 min']
+    const rows = services.map((service) => [
+      service.name,
+      csvPrice(service.price),
+      service.duration,
+      service.durationSurchargePer30min > 0 ? csvPrice(service.durationSurchargePer30min) : '',
+    ])
+    downloadCsv(csvFilename('servizi'), buildCsv(headers, rows))
+  }
+
   function handleNew() {
     setEditingService(null)
     setFormOpen(true)
@@ -89,12 +104,23 @@ export function ServiceList({ services, role }: ServiceListProps) {
             </span>
           )}
         </div>
-        {isAdmin && (
-          <Button onClick={handleNew}>
-            <Plus className="h-4 w-4 mr-2" />
-            Nuovo servizio
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={services.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Esporta
           </Button>
-        )}
+          {isAdmin && (
+            <Button onClick={handleNew}>
+              <Plus className="h-4 w-4 mr-2" />
+              Nuovo servizio
+            </Button>
+          )}
+        </div>
       </header>
 
       {services.length === 0 ? (

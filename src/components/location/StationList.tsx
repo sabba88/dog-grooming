@@ -20,7 +20,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { Plus, Pencil, ListChecks, LayoutGrid } from 'lucide-react'
+import { Download, Plus, Pencil, ListChecks, LayoutGrid } from 'lucide-react'
+import { buildCsv, csvFilename, downloadCsv } from '@/lib/utils/csv'
 
 interface Station {
   id: string
@@ -59,6 +60,29 @@ export function StationList({
   const [servicesFormOpen, setServicesFormOpen] = useState(false)
   const [servicesStation, setServicesStation] = useState<Station | null>(null)
 
+  // La sede sta nel file e nel nome del file: le postazioni si esportano una
+  // sede per volta, e due file aperti insieme devono restare distinguibili.
+  function handleExport() {
+    const rows = stations.map((station) => [
+      locationName,
+      station.name,
+      station.servicesCount,
+      isIncomplete(station) ? 'Da completare' : 'Prenotabile',
+    ])
+    // Il nome della sede nel nome del file va ripulito: spazi, accenti e
+    // soprattutto le barre, che su Windows non sono ammesse in un nome di file.
+    const sede = locationName
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-zA-Z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+      .toLowerCase()
+    downloadCsv(
+      csvFilename(sede ? `postazioni-${sede}` : 'postazioni'),
+      buildCsv(['Sede', 'Nome', 'Servizi', 'Stato'], rows)
+    )
+  }
+
   function handleNew() {
     setEditingStation(null)
     setFormOpen(true)
@@ -93,10 +117,21 @@ export function StationList({
             Una postazione diventa prenotabile quando ha almeno un servizio
           </p>
         </div>
-        <Button onClick={handleNew}>
-          <Plus className="size-4 mr-2" />
-          Nuova Postazione
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={stations.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="size-4 mr-2" />
+            Esporta
+          </Button>
+          <Button onClick={handleNew}>
+            <Plus className="size-4 mr-2" />
+            Nuova Postazione
+          </Button>
+        </div>
       </div>
 
       {stations.length === 0 ? (

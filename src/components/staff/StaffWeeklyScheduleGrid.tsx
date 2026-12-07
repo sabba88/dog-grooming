@@ -10,6 +10,9 @@ import type { WeekGridShift, RecurringShift } from '@/lib/queries/staff'
 import type { BusinessHoursEntry } from '@/lib/queries/locations'
 import { WeekNavigator } from './WeekNavigator'
 import { ShiftCell } from './ShiftCell'
+import { Button } from '@/components/ui/button'
+import { Download } from 'lucide-react'
+import { buildCsv, downloadCsv } from '@/lib/utils/csv'
 import { CopyWeekButton } from './CopyWeekButton'
 import { ApplyTemplateButton } from './ApplyTemplateButton'
 
@@ -233,11 +236,59 @@ export function StaffWeeklyScheduleGrid({
   const hasShiftsThisWeek = weekDays.some(day => shifts.some(s => s.date === day))
   const hasTemplates = recurring.length > 0
 
+  // Il file ricalca la griglia riga per riga: per ogni persona e ogni giorno si
+  // esporta quello che quella casella mostra. Dove c'e' un turno vero si
+  // esportano i turni; dove non c'e' niente ma esiste una ricorrenza, a video
+  // compare il suggerimento in chiaro, e nel file esce con "Da ricorrenza"
+  // nella colonna Tipo. Senza quella riga le settimane non ancora confermate
+  // uscirebbero vuote pur essendo piene a video.
+  const righeTurni = users.flatMap(user =>
+    weekDays.flatMap(day => {
+      const dellaCasella = getShiftsForCell(user.id, day)
+      const giorno = format(parseISO(day), 'EEEE', { locale: it })
+      const base = [user.name, format(parseISO(day), 'dd/MM/yyyy'), giorno]
+      if (dellaCasella.length > 0) {
+        return dellaCasella.map(s => [
+          ...base,
+          s.locationName ?? '',
+          s.startTime.slice(0, 5),
+          s.endTime.slice(0, 5),
+          'Turno',
+        ])
+      }
+      return getRecurringForCell(user.id, day).map(r => [
+        ...base,
+        r.locationName ?? '',
+        r.startTime.slice(0, 5),
+        r.endTime.slice(0, 5),
+        'Da ricorrenza',
+      ])
+    })
+  )
+
+  // Il nome porta la settimana, non il giorno in cui si scarica: di settimane se
+  // ne esportano piu' d'una e i file devono restare distinguibili.
+  function handleExport() {
+    const headers = ['Collaboratore', 'Data', 'Giorno', 'Sede', 'Dalle', 'Alle', 'Tipo']
+    const ultimo = weekDays[weekDays.length - 1] ?? weekStart
+    downloadCsv(`turni-${weekStart}_${ultimo}.csv`, buildCsv(headers, righeTurni))
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <WeekNavigator weekStart={weekStart}>
         <CopyWeekButton weekStart={weekStart} hasShifts={hasShiftsThisWeek} />
         <ApplyTemplateButton weekStart={weekStart} hasTemplates={hasTemplates} />
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={handleExport}
+          disabled={righeTurni.length === 0}
+          title="Scarica i turni della settimana in un file apribile con Excel"
+        >
+          <Download className="size-4 mr-2" />
+          Esporta
+        </Button>
       </WeekNavigator>
 
       {/* Desktop: griglia */}

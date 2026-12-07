@@ -28,7 +28,8 @@ import { Badge } from '@/components/ui/badge'
 import { ProductForm } from '@/components/shop/ProductForm'
 import { StockUpdateForm } from '@/components/shop/StockUpdateForm'
 import { toast } from 'sonner'
-import { Plus, Pencil, Trash2, Package } from 'lucide-react'
+import { Download, Plus, Pencil, Trash2, Package } from 'lucide-react'
+import { buildCsv, csvFilename, csvPrice, downloadCsv } from '@/lib/utils/csv'
 
 interface Product {
   id: string
@@ -82,6 +83,22 @@ export function ProductList({ products }: ProductListProps) {
     },
   })
 
+  // Le scorte escono come numero, e l'avviso che a video e' una pastiglia
+  // ("Esaurito", "scorta bassa") diventa una colonna sua: in un foglio si
+  // ordina e si filtra, un colore no.
+  function handleExport() {
+    const rows = products.map((p) => [
+      p.name,
+      csvPrice(p.price),
+      p.stock,
+      p.stock === 0 ? 'Esaurito' : p.stock <= 3 ? 'Scorta bassa' : '',
+    ])
+    downloadCsv(
+      csvFilename('prodotti'),
+      buildCsv(['Nome', 'Prezzo', 'Scorte (pz)', 'Avviso'], rows)
+    )
+  }
+
   function handleNew() {
     setEditingProduct(null)
     setFormOpen(true)
@@ -107,10 +124,21 @@ export function ProductList({ products }: ProductListProps) {
             </span>
           )}
         </div>
-        <Button onClick={handleNew}>
-          <Plus className="h-4 w-4 mr-2" />
-          Nuovo prodotto
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={products.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="h-4 w-4 mr-2" />
+            Esporta
+          </Button>
+          <Button onClick={handleNew}>
+            <Plus className="h-4 w-4 mr-2" />
+            Nuovo prodotto
+          </Button>
+        </div>
       </header>
 
       {products.length === 0 ? (

@@ -26,7 +26,8 @@ import { deactivateUser, moveUser, reactivateUser } from '@/lib/actions/users'
 import { toast } from 'sonner'
 import { useAction } from 'next-safe-action/hooks'
 import { useRouter } from 'next/navigation'
-import { ChevronDown, ChevronUp, Plus, Pencil, Users } from 'lucide-react'
+import { ChevronDown, ChevronUp, Download, Plus, Pencil, Users } from 'lucide-react'
+import { buildCsv, csvFilename, downloadCsv } from '@/lib/utils/csv'
 
 interface User {
   id: string
@@ -84,6 +85,22 @@ export function UserList({ users, currentUserId }: UserListProps) {
     }
   )
 
+  // Nell'ordine deciso dal negozio, lo stesso delle colonne in agenda: l'elenco
+  // arriva gia' ordinato e qui non si riordina niente.
+  function handleExport() {
+    const rows = users.map((user, i) => [
+      i + 1,
+      user.name,
+      user.username,
+      user.role === 'admin' ? 'Amministratore' : 'Collaboratore',
+      user.isActive ? 'Attivo' : 'Disattivo',
+    ])
+    downloadCsv(
+      csvFilename('utenti'),
+      buildCsv(['Ordine', 'Nome', 'Username', 'Ruolo', 'Stato'], rows)
+    )
+  }
+
   function handleNew() {
     setEditingUser(null)
     setFormOpen(true)
@@ -110,10 +127,21 @@ export function UserList({ users, currentUserId }: UserListProps) {
             L&apos;ordine di questo elenco e&apos; quello delle colonne in agenda e delle tendine.
           </p>
         </div>
-        <Button onClick={handleNew}>
-          <Plus className="size-4 mr-2" />
-          Nuovo Utente
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={users.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="size-4 mr-2" />
+            Esporta
+          </Button>
+          <Button onClick={handleNew}>
+            <Plus className="size-4 mr-2" />
+            Nuovo Utente
+          </Button>
+        </div>
       </div>
 
       {/* Desktop: Table */}

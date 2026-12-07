@@ -25,7 +25,9 @@ import { BreedForm } from '@/components/breed/BreedForm'
 import { deleteBreed } from '@/lib/actions/breeds'
 import { toast } from 'sonner'
 import { useAction } from 'next-safe-action/hooks'
-import { Plus, Pencil, Trash2 } from 'lucide-react'
+import { Download, Plus, Pencil, Trash2 } from 'lucide-react'
+import { COAT_LABELS, SIZE_LABELS } from '@/lib/types'
+import { buildCsv, csvFilename, downloadCsv } from '@/lib/utils/csv'
 
 interface Breed {
   id: string
@@ -36,6 +38,18 @@ interface Breed {
 
 interface BreedListProps {
   breeds: Breed[]
+}
+
+// Le stesse etichette della tabella finiscono nel file: scritte una volta sola,
+// qui e a video non possono piu' dire due cose diverse.
+function taglia(breed: Breed): string {
+  if (!breed.sizeType) return ''
+  return SIZE_LABELS[breed.sizeType as keyof typeof SIZE_LABELS] ?? breed.sizeType
+}
+
+function pelo(breed: Breed): string {
+  if (!breed.coatType) return ''
+  return COAT_LABELS[breed.coatType as keyof typeof COAT_LABELS] ?? breed.coatType
 }
 
 export function BreedList({ breeds }: BreedListProps) {
@@ -55,6 +69,12 @@ export function BreedList({ breeds }: BreedListProps) {
       setDeleteTarget(null)
     },
   })
+
+  // Taglia prima del pelo, come in tabella (P8).
+  function handleExport() {
+    const rows = breeds.map((breed) => [breed.name, taglia(breed), pelo(breed)])
+    downloadCsv(csvFilename('razze'), buildCsv(['Nome', 'Taglia', 'Pelo'], rows))
+  }
 
   function handleNew() {
     setEditingBreed(null)
@@ -81,10 +101,21 @@ export function BreedList({ breeds }: BreedListProps) {
               : `${breeds.length} ${breeds.length === 1 ? 'razza configurata' : 'razze configurate'}`}
           </p>
         </div>
-        <Button onClick={handleNew} className="shrink-0">
-          <Plus className="size-4 mr-2" />
-          Nuova razza
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={breeds.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="size-4 mr-2" />
+            Esporta
+          </Button>
+          <Button onClick={handleNew}>
+            <Plus className="size-4 mr-2" />
+            Nuova razza
+          </Button>
+        </div>
       </header>
 
       {breeds.length === 0 ? (
@@ -115,10 +146,10 @@ export function BreedList({ breeds }: BreedListProps) {
                   <TableRow key={breed.id}>
                     <TableCell className="font-medium">{breed.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {breed.sizeType === 'toy' ? 'Toy' : breed.sizeType === 'small' ? 'Piccola' : breed.sizeType === 'medium' ? 'Media' : breed.sizeType === 'large' ? 'Grande' : breed.sizeType === 'giant' ? 'Gigante' : '—'}
+                      {taglia(breed) || '—'}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : breed.coatType === 'long' ? 'Lungo' : '—'}
+                      {pelo(breed) || '—'}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">

@@ -12,7 +12,8 @@ import {
 } from '@/components/ui/table'
 import { LocationForm } from '@/components/location/LocationForm'
 import { useRouter } from 'next/navigation'
-import { Plus, Pencil, Settings2, MapPin } from 'lucide-react'
+import { Download, Plus, Pencil, Settings2, MapPin } from 'lucide-react'
+import { buildCsv, csvFilename, downloadCsv } from '@/lib/utils/csv'
 
 interface Location {
   id: string
@@ -29,6 +30,13 @@ export function LocationList({ locations }: LocationListProps) {
   const router = useRouter()
   const [formOpen, setFormOpen] = useState(false)
   const [editingLocation, setEditingLocation] = useState<Location | null>(null)
+
+  // Le postazioni non stanno in questa tabella: hanno il loro export nella
+  // pagina della sede, dove si vedono.
+  function handleExport() {
+    const rows = locations.map((location) => [location.name, location.address])
+    downloadCsv(csvFilename('sedi'), buildCsv(['Nome', 'Indirizzo'], rows))
+  }
 
   function handleNew() {
     setEditingLocation(null)
@@ -53,10 +61,21 @@ export function LocationList({ locations }: LocationListProps) {
             Le sedi del salone, con le loro postazioni e i loro orari
           </p>
         </div>
-        <Button onClick={handleNew}>
-          <Plus className="size-4 mr-2" />
-          Nuova Sede
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button
+            variant="outline"
+            onClick={handleExport}
+            disabled={locations.length === 0}
+            title="Scarica l'elenco in un file apribile con Excel"
+          >
+            <Download className="size-4 mr-2" />
+            Esporta
+          </Button>
+          <Button onClick={handleNew}>
+            <Plus className="size-4 mr-2" />
+            Nuova Sede
+          </Button>
+        </div>
       </div>
 
       {locations.length === 0 ? (
