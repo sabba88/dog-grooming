@@ -27,7 +27,7 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` = `origin/dev` | **12 commit avanti di `uat`** | lotto 1, lotto 2 e questo documento |
+| `dev` (locale) | **15 commit avanti di `uat`**, 6 avanti di `origin/dev` | lotto 1, lotto 2 e questo documento |
 | `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
@@ -36,9 +36,10 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-I **lotti 1 e 2 invece no**: sono su `dev`, pushati su `origin/dev` il 07/12, ma
-non su `uat`. Maurizio non li vede finché non si rilascia. E il lotto 2 porta una
-**migration**: vedi 2D.
+I **lotti 1 e 2 invece no**. Il lotto 1 è su `origin/dev` dal 07/12; il **lotto 2
+e questo documento sono ancora solo sul computer**, nemmeno pushati. In nessuno
+dei due casi Maurizio vede niente finché non si rilascia su `uat`. E il lotto 2
+porta una **migration**: vedi 2D.
 
 ---
 
@@ -407,7 +408,7 @@ gli stessi file si fanno in un colpo solo.
 ### Lotto 1 — Le anomalie che bloccano l'uso quotidiano — ✅ fatto il 07/12/2026
 
 Tutti e cinque i punti implementati e verificati a video sul database di
-sviluppo. Su `dev`, pushati su `origin/dev` il 07/12, non su `uat`:
+sviluppo. Su `dev`, pushati su `origin/dev` il 07/12, **non su `uat`**:
 
 | | punto | commit |
 |---|---|---|
@@ -496,25 +497,32 @@ Verificato a video, tutti e quattro i casi:
 
 ### Lotto 2 — Le cose piccole che si vedono subito — ✅ fatto il 07/12/2026
 
-Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Su `dev`,
-pushati su `origin/dev`, non su `uat`.
+Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Sono su
+`dev` **sul computer e basta**: non ancora pushati su `origin/dev`, tanto meno
+su `uat`.
 
 | | punto | commit |
 |---|---|---|
 | 2A | caratteri delle tabelle e Taglia prima del Pelo | `09ba2c3` |
 | 2C | dall'elenco clienti si torna dov'eri | `b9ad84a` |
 | 2D | ordine dei collaboratori | `90bdeb2` |
-| 2B | tendina collaboratore nella chiusura | `5b863b1` |
+| 2B | tendina collaboratore nella chiusura | `5b863b1`, corretto da `864a4d4` |
 
 `npx tsc --noEmit` pulito, 52 test verdi, `npm run build` passato. Eslint: nessun
 errore nuovo (restano un errore e tredici avvisi preesistenti, in file non
 toccati — `ui/sidebar.tsx` e `queries/dashboard.ts`).
 
-**⚠️ Questo lotto porta una migration.** Al rilascio su `uat`, prima del deploy:
+**⚠️ Questo lotto porta una migration, e va fatta PRIMA del push su `uat`.**
 
 ```
 npm run db:sql:uat drizzle/0010_ordine_collaboratori.sql
 ```
+
+Non è una raccomandazione di stile: il push su `uat` fa partire il deploy Vercel
+da solo, e il login legge la riga dell'utente **prendendo tutte le colonne**
+(`lib/auth/auth.ts:23`). Se il codice nuovo arriva online prima della colonna
+`sort_order`, nessuno entra più. Quindi: prima la migration sul database di uat,
+poi il push.
 
 `drizzle-kit push` **non basta**: crea la colonna ma non la riempie, e
 resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
@@ -530,8 +538,10 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
   sparite
 - testo secondario dentro le righe da 12 a 14px; restano a 12 la pastiglia dei
   dati mancanti e le iniziali dell'avatar, che si dimensionano col cerchio
-- larghezza: l'elenco clienti occupa 46px in più (1285 → 1331). A 1440 non
-  deborda; sotto i 1330 scorre in orizzontale, **come già faceva prima**
+- larghezza: la tabella dei clienti passa da 1285 a 1337px (+52). Con la barra
+  laterale aperta la pagina **debordava già prima** a 1440 (220 + 1285 + 32 ≈
+  1537px) e deborda ancora (≈1591): la barra di scorrimento orizzontale non è
+  nuova, si è allungata di una cinquantina di pixel. Misurato a video a 1440
 - Taglia prima del Pelo in elenchi, schede, export, form e maggiorazioni. **La
   matrice prezzi no** (`ServiceForm.tsx:296`): lì il pelo è un asse, non
   un'etichetta
@@ -596,6 +606,12 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
 - verificato su un appuntamento di prova, poi cancellato: tendina nell'ordine
   nuovo, scelgo Federica, si salva da sola, la riga in alto la segue, e a chiuso
   "Persona Federica" è ancora lì
+- **corretto strada facendo** (`864a4d4`): salvando scegliendo, la tendina si
+  muoveva prima che il salvataggio fosse andato. Scegliendo una persona già
+  occupata a quell'ora e poi annullando la conferma, restava a video il nome
+  scelto mentre la riga "Persona" diceva ancora "Non assegnato". Provato con due
+  appuntamenti alle 14:00 dell'8 dicembre, poi cancellati: ora dopo l'annulla
+  tornano d'accordo, tutte e due su "Non assegnato"
 
 ### Lotto 3 — Export mancanti
 
@@ -638,8 +654,9 @@ stanno su `MIX`.
    il 07/12/2026, su `dev`
 2. ~~**Lotto 2** — 2A, 2C, 2D, 2B, le cose che si vedono subito~~ ✅ fatto
    il 07/12/2026, su `dev`
-3. **Rilascio su `uat`** — i due lotti in blocco, con la migration 0010 prima del
-   deploy, e poi lui ripopola l'agenda da lì come chiede
+3. **Rilascio su `uat`** — i due lotti in blocco: prima la migration 0010 sul
+   database di uat, poi il push (che fa partire il deploy da solo), e poi lui
+   ripopola l'agenda da lì come chiede
 4. **Lotto 3** — export
 5. **Lotto 4** — i due grossi, con le bozze davanti
 6. **Lotto 5** — MIX, quando arrivano le sigle
