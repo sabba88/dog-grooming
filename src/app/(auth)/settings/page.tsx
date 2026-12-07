@@ -20,7 +20,7 @@ const SECTIONS = [
     href: '/settings/surcharges',
     icon: Percent,
     title: 'Tabelle Maggiorazione',
-    description: 'Configura % maggiorazione per pelo e taglia',
+    description: 'Configura % maggiorazione per taglia e pelo',
   },
 ]
 

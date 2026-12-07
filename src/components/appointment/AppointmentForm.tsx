@@ -826,7 +826,7 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
             />
             {priceHint === 'base' && (
               <p className="text-xs text-muted-foreground mt-1">
-                Pelo/taglia non configurati — uso prezzo base{' '}
+                Taglia/pelo non configurati — uso prezzo base{' '}
                 {selectedDogId && (
                   <a
                     href={`/dogs/${selectedDogId}`}
@@ -834,15 +834,17 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
                     rel="noopener noreferrer"
                     className="text-primary underline"
                   >
-                    Configura pelo/taglia
+                    Configura taglia/pelo
                   </a>
                 )}
               </p>
             )}
             {priceHint && priceHint !== 'base' && (priceHint.coat || priceHint.size) && (
               <p className="text-xs text-muted-foreground mt-1">
-                (prezzo:{priceHint.coat ? ` Pelo ${COAT_LABELS[priceHint.coat as CoatType] ?? priceHint.coat}` : ''}
-                {priceHint.size ? ` · Taglia ${SIZE_LABELS[priceHint.size as SizeType] ?? priceHint.size}` : ''})
+                (prezzo: {[
+                  priceHint.size ? `Taglia ${SIZE_LABELS[priceHint.size as SizeType] ?? priceHint.size}` : null,
+                  priceHint.coat ? `Pelo ${COAT_LABELS[priceHint.coat as CoatType] ?? priceHint.coat}` : null,
+                ].filter(Boolean).join(' · ')})
               </p>
             )}
           </div>

@@ -89,8 +89,8 @@ export function DogList({ clientId, dogs, breeds, userRole }: DogListProps) {
                       const effectiveSize = dog.sizeType ?? dog.breedSizeType ?? null
                       const parts = [
                         dog.breedName,
-                        effectiveCoat ? `Pelo ${COAT_LABELS[effectiveCoat] ?? effectiveCoat}` : null,
                         effectiveSize ? `Taglia ${SIZE_LABELS[effectiveSize] ?? effectiveSize}` : null,
+                        effectiveCoat ? `Pelo ${COAT_LABELS[effectiveCoat] ?? effectiveCoat}` : null,
                       ].filter(Boolean)
                       return parts.length > 0 ? parts.join(' · ') : 'Nessun dettaglio'
                     })()}

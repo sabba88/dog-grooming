@@ -118,11 +118,11 @@ export function ServiceList({ services, role }: ServiceListProps) {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Nome</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Tariffa base</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Durata</TableHead>
+                  <TableHead className="px-4">Nome</TableHead>
+                  <TableHead className="px-4">Tariffa base</TableHead>
+                  <TableHead className="px-4">Durata</TableHead>
                   {isAdmin && (
-                    <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">
+                    <TableHead className="px-4 text-right">
                       Azioni
                     </TableHead>
                   )}
@@ -136,7 +136,7 @@ export function ServiceList({ services, role }: ServiceListProps) {
                     <TableCell className="px-4 py-3">
                       <span className="tabular-nums">{formatDuration(service.duration)}</span>
                       {service.durationSurchargePer30min > 0 && (
-                        <span className="block text-xs text-muted-foreground tabular-nums">
+                        <span className="block text-sm text-muted-foreground tabular-nums">
                           +{formatPrice(service.durationSurchargePer30min)}/30min
                         </span>
                       )}
@@ -191,7 +191,7 @@ export function ServiceList({ services, role }: ServiceListProps) {
                     {formatDuration(service.duration)}
                   </p>
                   {service.durationSurchargePer30min > 0 && (
-                    <p className="text-xs text-muted-foreground tabular-nums">
+                    <p className="text-sm text-muted-foreground tabular-nums">
                       +{formatPrice(service.durationSurchargePer30min)}/30min
                     </p>
                   )}

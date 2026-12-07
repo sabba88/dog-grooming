@@ -80,9 +80,9 @@ export function LocationList({ locations }: LocationListProps) {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableHead className="text-xs font-medium text-muted-foreground">Nome</TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">Indirizzo</TableHead>
-                  <TableHead className="text-right text-xs font-medium text-muted-foreground">Azioni</TableHead>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Indirizzo</TableHead>
+                  <TableHead className="text-right">Azioni</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

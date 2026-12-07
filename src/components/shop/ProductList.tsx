@@ -133,10 +133,10 @@ export function ProductList({ products }: ProductListProps) {
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Nome</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Prezzo</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Scorte</TableHead>
-                  <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">
+                  <TableHead className="px-4">Nome</TableHead>
+                  <TableHead className="px-4">Prezzo</TableHead>
+                  <TableHead className="px-4">Scorte</TableHead>
+                  <TableHead className="px-4 text-right">
                     Azioni
                   </TableHead>
                 </TableRow>
@@ -191,7 +191,7 @@ export function ProductList({ products }: ProductListProps) {
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-muted-foreground">Scorte</span>
+                  <span className="text-sm text-muted-foreground">Scorte</span>
                   <StockBadge stock={p.stock} />
                 </div>
                 <div className="mt-1 flex gap-2 border-t border-border pt-3">

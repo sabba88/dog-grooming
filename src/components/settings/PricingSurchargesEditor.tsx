@@ -107,18 +107,18 @@ export function PricingSurchargesEditor({ initialSurcharges }: PricingSurcharges
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6">
       <SurchargeTable
-        title="Maggiorazioni Pelo"
-        rows={coatRows}
-        register={register}
-        errors={errors}
-        columnLabel="Tipo Pelo"
-      />
-      <SurchargeTable
         title="Maggiorazioni Taglia"
         rows={sizeRows}
         register={register}
         errors={errors}
         columnLabel="Taglia"
+      />
+      <SurchargeTable
+        title="Maggiorazioni Pelo"
+        rows={coatRows}
+        register={register}
+        errors={errors}
+        columnLabel="Tipo Pelo"
       />
       <div>
         <Button type="submit" disabled={isPending || !isValid}>

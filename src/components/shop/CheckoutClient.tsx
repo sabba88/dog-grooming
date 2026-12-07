@@ -162,10 +162,10 @@ export function CheckoutClient({ appointment, availableProducts, initialSoldProd
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Prodotto</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Prezzo</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Disponibili</TableHead>
-                  <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">
+                  <TableHead className="px-4">Prodotto</TableHead>
+                  <TableHead className="px-4">Prezzo</TableHead>
+                  <TableHead className="px-4">Disponibili</TableHead>
+                  <TableHead className="px-4 text-right">
                     Quantita&apos;
                   </TableHead>
                   <TableHead className="px-4" />
@@ -240,10 +240,10 @@ export function CheckoutClient({ appointment, availableProducts, initialSoldProd
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Prodotto</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Quantita&apos;</TableHead>
-                  <TableHead className="px-4 text-xs font-medium text-muted-foreground">Prezzo</TableHead>
-                  <TableHead className="px-4 text-right text-xs font-medium text-muted-foreground">Totale</TableHead>
+                  <TableHead className="px-4">Prodotto</TableHead>
+                  <TableHead className="px-4">Quantita&apos;</TableHead>
+                  <TableHead className="px-4">Prezzo</TableHead>
+                  <TableHead className="px-4 text-right">Totale</TableHead>
                   <TableHead className="px-4" />
                 </TableRow>
               </TableHeader>

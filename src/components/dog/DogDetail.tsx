@@ -180,20 +180,11 @@ export function DogDetail({ dog, notes, breeds, serviceNotes, lastVisit, userRol
           <Field label="Sesso">{dog.sex ? sexLabel[dog.sex] || dog.sex : '—'}</Field>
           <Field label="Sterilizzato">{dog.sterilized ? 'Si' : 'No'}</Field>
 
-          {/* Profilo prezzo — pelo e taglia effettivi */}
+          {/* Profilo prezzo — taglia e pelo effettivi */}
           {(effectiveCoatType || effectiveSizeType) && (
             <div className="sm:col-span-2">
               <p className="text-xs text-muted-foreground">Profilo prezzo</p>
               <p className="mt-1 text-sm font-medium text-primary">
-                {effectiveCoatType && (
-                  <>
-                    Pelo {COAT_TYPE_LABELS[effectiveCoatType]}
-                    {coatFromBreed && (
-                      <span className="ml-1 text-xs font-normal text-muted-foreground">(da razza)</span>
-                    )}
-                  </>
-                )}
-                {effectiveCoatType && effectiveSizeType && ' · '}
                 {effectiveSizeType && (
                   <>
                     Taglia {SIZE_TYPE_LABELS[effectiveSizeType]}
@@ -202,15 +193,24 @@ export function DogDetail({ dog, notes, breeds, serviceNotes, lastVisit, userRol
                     )}
                   </>
                 )}
+                {effectiveCoatType && effectiveSizeType && ' · '}
+                {effectiveCoatType && (
+                  <>
+                    Pelo {COAT_TYPE_LABELS[effectiveCoatType]}
+                    {coatFromBreed && (
+                      <span className="ml-1 text-xs font-normal text-muted-foreground">(da razza)</span>
+                    )}
+                  </>
+                )}
               </p>
             </div>
           )}
 
-          {/* Avviso: senza pelo e taglia il prezzo non si calcola dalla matrice */}
+          {/* Avviso: senza taglia e pelo il prezzo non si calcola dalla matrice */}
           {!effectiveCoatType && !effectiveSizeType && (
             <div className="sm:col-span-2 rounded-md border border-slot-understaffed bg-slot-understaffed/40 px-3 py-2">
               <p className="text-sm font-medium text-brand-warning">
-                Pelo e taglia non configurati
+                Taglia e pelo non configurati
               </p>
               <p className="mt-0.5 text-xs text-muted-foreground">
                 Gli appuntamenti useranno il prezzo base del servizio

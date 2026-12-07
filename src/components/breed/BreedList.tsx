@@ -77,7 +77,7 @@ export function BreedList({ breeds }: BreedListProps) {
           <h1 className="text-2xl font-semibold leading-tight text-foreground">Razze</h1>
           <p className="text-sm text-muted-foreground">
             {breeds.length === 0
-              ? 'Pelo e taglia della razza diventano il profilo prezzo dei cani'
+              ? 'Taglia e pelo della razza diventano il profilo prezzo dei cani'
               : `${breeds.length} ${breeds.length === 1 ? 'razza configurata' : 'razze configurate'}`}
           </p>
         </div>
@@ -90,7 +90,7 @@ export function BreedList({ breeds }: BreedListProps) {
       {breeds.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border bg-card/50 px-6 py-12 text-center">
           <p className="text-sm text-muted-foreground">
-            Nessuna razza configurata: senza razze, pelo e taglia vanno indicati cane per cane
+            Nessuna razza configurata: senza razze, taglia e pelo vanno indicati cane per cane
           </p>
           <Button onClick={handleNew} className="mt-4">
             <Plus className="size-4 mr-2" />
@@ -105,8 +105,8 @@ export function BreedList({ breeds }: BreedListProps) {
               <TableHeader>
                 <TableRow>
                   <TableHead>Nome</TableHead>
-                  <TableHead>Pelo</TableHead>
                   <TableHead>Taglia</TableHead>
+                  <TableHead>Pelo</TableHead>
                   <TableHead className="text-right">Azioni</TableHead>
                 </TableRow>
               </TableHeader>
@@ -115,10 +115,10 @@ export function BreedList({ breeds }: BreedListProps) {
                   <TableRow key={breed.id}>
                     <TableCell className="font-medium">{breed.name}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : breed.coatType === 'long' ? 'Lungo' : '—'}
+                      {breed.sizeType === 'toy' ? 'Toy' : breed.sizeType === 'small' ? 'Piccola' : breed.sizeType === 'medium' ? 'Media' : breed.sizeType === 'large' ? 'Grande' : breed.sizeType === 'giant' ? 'Gigante' : '—'}
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      {breed.sizeType === 'toy' ? 'Toy' : breed.sizeType === 'small' ? 'Piccola' : breed.sizeType === 'medium' ? 'Media' : breed.sizeType === 'large' ? 'Grande' : breed.sizeType === 'giant' ? 'Gigante' : '—'}
+                      {breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : breed.coatType === 'long' ? 'Lungo' : '—'}
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-1">
@@ -158,12 +158,12 @@ export function BreedList({ breeds }: BreedListProps) {
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {breed.coatType || breed.sizeType ? (
                     <>
-                      {breed.coatType && `Pelo ${breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : 'Lungo'}`}
-                      {breed.coatType && breed.sizeType && ' · '}
                       {breed.sizeType && `Taglia ${breed.sizeType === 'toy' ? 'Toy' : breed.sizeType === 'small' ? 'Piccola' : breed.sizeType === 'medium' ? 'Media' : breed.sizeType === 'large' ? 'Grande' : 'Gigante'}`}
+                      {breed.coatType && breed.sizeType && ' · '}
+                      {breed.coatType && `Pelo ${breed.coatType === 'short' ? 'Corto' : breed.coatType === 'medium' ? 'Medio' : 'Lungo'}`}
                     </>
                   ) : (
-                    'Pelo e taglia non indicati'
+                    'Taglia e pelo non indicati'
                   )}
                 </p>
                 <div className="mt-3 flex gap-2">

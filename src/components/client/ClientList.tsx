@@ -25,21 +25,21 @@ import { isMissingValue, matchesWordPrefix } from '@/lib/utils/formatting'
 import { cn } from '@/lib/utils'
 
 // Le tre caratteristiche del cane che contano: la razza per riconoscerlo,
-// pelo e taglia perche' da quelli dipende il prezzo del servizio.
+// taglia e pelo perche' da quelli dipende il prezzo del servizio.
 function dogDetailParts(dog: ClientDogSummary): { label: string; missing: boolean }[] {
   return [
     { label: dog.breedName ?? 'Razza', missing: !dog.breedName },
-    {
-      label: dog.coatType
-        ? `Pelo ${COAT_LABELS[dog.coatType as keyof typeof COAT_LABELS] ?? dog.coatType}`
-        : 'Pelo',
-      missing: !dog.coatType,
-    },
     {
       label: dog.sizeType
         ? `Taglia ${SIZE_LABELS[dog.sizeType as keyof typeof SIZE_LABELS] ?? dog.sizeType}`
         : 'Taglia',
       missing: !dog.sizeType,
+    },
+    {
+      label: dog.coatType
+        ? `Pelo ${COAT_LABELS[dog.coatType as keyof typeof COAT_LABELS] ?? dog.coatType}`
+        : 'Pelo',
+      missing: !dog.coatType,
     },
   ]
 }
@@ -52,7 +52,7 @@ function formatDogDetails(dog: ClientDogSummary): string {
 
 /**
  * Elenco in italiano dei dati mancanti del cliente, per l'avviso in riga.
- * Si ferma a cio' che blocca il lavoro: contatti per richiamarlo, pelo e taglia
+ * Si ferma a cio' che blocca il lavoro: contatti per richiamarlo, taglia e pelo
  * dei cani perche' senza quelli il prezzo del servizio non si calcola.
  */
 function missingClientData(client: Client): string[] {
@@ -82,7 +82,7 @@ function MissingDataWarning({ missing }: { missing: string[] }) {
 
 function DogDetails({ dog }: { dog: ClientDogSummary }) {
   return (
-    <span className="text-xs text-muted-foreground">
+    <span className="text-sm text-muted-foreground">
       {dogDetailParts(dog).map((part, i) => (
         <span key={part.label}>
           {i > 0 && ' · '}
@@ -191,7 +191,7 @@ export function ClientList({ clients }: ClientListProps) {
     const headers = [
       'Nominativo', 'Telefono', 'Email',
       'Proprietario 2', 'Telefono 2', 'Proprietario 3', 'Telefono 3',
-      'Cane', 'Razza', 'Pelo', 'Taglia',
+      'Cane', 'Razza', 'Taglia', 'Pelo',
       'Ultimo appuntamento', 'Prossimo appuntamento', 'Dati mancanti',
     ]
     const rows = filteredClients.flatMap((client) => {
@@ -210,8 +210,11 @@ export function ClientList({ clients }: ClientListProps) {
       // Una riga per cane, cosi' il file si filtra e si ordina anche per cane.
       if (client.dogs.length === 0) return [[...base, '', '', '', '', ...tail]]
       return client.dogs.map((dog) => {
-        const [razza, pelo, taglia] = dogDetailParts(dog).map(p => (p.missing ? '' : p.label))
-        return [...base, dog.name, razza, pelo.replace(/^Pelo /, ''), taglia.replace(/^Taglia /, ''), ...tail]
+        // L'ordine segue dogDetailParts: razza, taglia, pelo. Se si cambia
+        // la', va cambiato anche qui e nelle intestazioni, o il CSV finisce
+        // sotto la colonna sbagliata senza che niente se ne accorga.
+        const [razza, taglia, pelo] = dogDetailParts(dog).map(p => (p.missing ? '' : p.label))
+        return [...base, dog.name, razza, taglia.replace(/^Taglia /, ''), pelo.replace(/^Pelo /, ''), ...tail]
       })
     })
     downloadCsv(csvFilename('clienti'), buildCsv(headers, rows))
@@ -402,7 +405,7 @@ export function ClientList({ clients }: ClientListProps) {
                         {lastAppt ? (
                           <div className="flex flex-col">
                             <span className="text-sm tabular-nums">{lastAppt.label}</span>
-                            <span className="text-xs text-muted-foreground">{lastAppt.days}</span>
+                            <span className="text-sm text-muted-foreground">{lastAppt.days}</span>
                           </div>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -412,7 +415,7 @@ export function ClientList({ clients }: ClientListProps) {
                         {nextAppt ? (
                           <div className="flex flex-col">
                             <span className="text-sm tabular-nums">{nextAppt.label}</span>
-                            <span className="text-xs font-medium text-primary">{nextAppt.days}</span>
+                            <span className="text-sm font-medium text-primary">{nextAppt.days}</span>
                           </div>
                         ) : (
                           <span className="text-muted-foreground">—</span>
@@ -462,7 +465,7 @@ export function ClientList({ clients }: ClientListProps) {
                         {client.dogs.map(dog => {
                           const details = formatDogDetails(dog)
                           return (
-                            <span key={dog.id} className="truncate text-xs text-muted-foreground">
+                            <span key={dog.id} className="truncate text-sm text-muted-foreground">
                               {dog.name}{details ? ` (${details})` : ''}
                             </span>
                           )
@@ -472,10 +475,10 @@ export function ClientList({ clients }: ClientListProps) {
                     {(lastAppt || nextAppt) && (
                       <div className="mt-1 flex gap-3">
                         {lastAppt && (
-                          <span className="text-xs text-muted-foreground tabular-nums">{lastAppt.label} ({lastAppt.days})</span>
+                          <span className="text-sm text-muted-foreground tabular-nums">{lastAppt.label} ({lastAppt.days})</span>
                         )}
                         {nextAppt && (
-                          <span className="text-xs font-medium text-primary tabular-nums">{nextAppt.label} ({nextAppt.days})</span>
+                          <span className="text-sm font-medium text-primary tabular-nums">{nextAppt.label} ({nextAppt.days})</span>
                         )}
                       </div>
                     )}

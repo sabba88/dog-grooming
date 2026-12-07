@@ -42,7 +42,7 @@ const sexLabel: Record<string, string> = {
   femmina: 'Femmina',
 }
 
-// Pelo e taglia effettivi: quelli del cane, o quelli ereditati dalla sua razza.
+// Taglia e pelo effettivi: quelli del cane, o quelli ereditati dalla sua razza.
 // Stessa derivazione che fanno l'export qui sotto e DogList: senza il fallback
 // l'elenco mostrava '-' per ogni cane che eredita i valori dalla razza, mentre
 // la scheda del cliente e il CSV della stessa pagina li mostravano.
@@ -50,8 +50,8 @@ function peloTaglia(dog: Dog): { coat: string | null; size: string | null; parts
   const coat = dog.coatType ?? dog.breedCoatType
   const size = dog.sizeType ?? dog.breedSizeType
   const parts = [
-    coat ? `Pelo ${COAT_LABELS[coat] ?? coat}` : null,
     size ? `Taglia ${SIZE_LABELS[size] ?? size}` : null,
+    coat ? `Pelo ${COAT_LABELS[coat] ?? coat}` : null,
   ].filter((v): v is string => v !== null)
   return { coat, size, parts }
 }
@@ -59,10 +59,10 @@ function peloTaglia(dog: Dog): { coat: string | null; size: string | null; parts
 export function DogsPage({ dogs }: DogsPageProps) {
   const router = useRouter()
 
-  // Pelo e taglia esportati sono quelli effettivi: del cane, o della sua razza.
+  // Taglia e pelo esportati sono quelli effettivi: del cane, o della sua razza.
   function handleExport() {
     const headers = [
-      'Nome', 'Razza', 'Pelo', 'Taglia', 'Pelo/taglia da razza',
+      'Nome', 'Razza', 'Taglia', 'Pelo', 'Taglia/pelo da razza',
       'Sesso', 'Data di nascita', 'Sterilizzato', 'Proprietario', 'Telefono proprietario',
     ]
     const rows = dogs.map((dog) => {
@@ -71,8 +71,8 @@ export function DogsPage({ dogs }: DogsPageProps) {
       return [
         dog.name,
         dog.breedName ?? '',
-        coat ? COAT_LABELS[coat] ?? coat : '',
         size ? SIZE_LABELS[size] ?? size : '',
+        coat ? COAT_LABELS[coat] ?? coat : '',
         daRazza ? 'Si' : 'No',
         dog.sex ? sexLabel[dog.sex] ?? dog.sex : '',
         csvDate(dog.dateOfBirth),
@@ -122,7 +122,7 @@ export function DogsPage({ dogs }: DogsPageProps) {
                 <TableRow>
                   <TableHead>Nome</TableHead>
                   <TableHead>Razza</TableHead>
-                  <TableHead>Pelo / taglia</TableHead>
+                  <TableHead>Taglia / pelo</TableHead>
                   <TableHead>Sesso</TableHead>
                   <TableHead>Proprietario</TableHead>
                 </TableRow>
@@ -169,7 +169,7 @@ export function DogsPage({ dogs }: DogsPageProps) {
                       return parts.length > 0 ? parts.join(' · ') : 'Nessun dettaglio'
                     })()}
                   </span>
-                  <span className="truncate text-xs text-muted-foreground">{dog.clientNominativo}</span>
+                  <span className="truncate text-sm text-muted-foreground">{dog.clientNominativo}</span>
                 </span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
               </button>

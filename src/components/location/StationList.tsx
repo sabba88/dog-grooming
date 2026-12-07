@@ -120,10 +120,10 @@ export function StationList({
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/50 hover:bg-muted/50">
-                  <TableHead className="text-xs font-medium text-muted-foreground">Nome</TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">Servizi</TableHead>
-                  <TableHead className="text-xs font-medium text-muted-foreground">Stato</TableHead>
-                  <TableHead className="text-right text-xs font-medium text-muted-foreground">Azioni</TableHead>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Servizi</TableHead>
+                  <TableHead>Stato</TableHead>
+                  <TableHead className="text-right">Azioni</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -150,7 +150,7 @@ export function StationList({
                           </Tooltip>
                         </TooltipProvider>
                       ) : (
-                        <span className="text-xs text-muted-foreground">Prenotabile</span>
+                        <span className="text-sm text-muted-foreground">Prenotabile</span>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
@@ -196,8 +196,8 @@ export function StationList({
                 </div>
                 {isIncomplete(station) && (
                   <div className="rounded-md border border-slot-understaffed bg-slot-understaffed/40 px-3 py-2">
-                    <p className="text-xs font-medium text-foreground">Incompleta</p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-sm font-medium text-foreground">Incompleta</p>
+                    <p className="text-sm text-muted-foreground">
                       Aggiungi servizi per renderla prenotabile
                     </p>
                   </div>

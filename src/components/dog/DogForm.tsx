@@ -167,30 +167,6 @@ export function DogForm({ open, onOpenChange, onSuccess, clientId, breeds, userR
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="coatType">Tipo di Pelo (opzionale)</Label>
-        <Controller
-          name="coatType"
-          control={form.control}
-          render={({ field }) => (
-            <Select value={field.value || '__none__'} onValueChange={(v) => field.onChange(v === '__none__' ? '' : v)}>
-              <SelectTrigger id="coatType">
-                <SelectValue placeholder="Seleziona tipo di pelo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="__none__">Nessuno</SelectItem>
-                <SelectItem value="short">Corto</SelectItem>
-                <SelectItem value="medium">Medio</SelectItem>
-                <SelectItem value="long">Lungo</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        />
-        {coatFromBreed && (
-          <p className="text-xs text-muted-foreground">Valore ereditato dalla razza — puoi modificarlo</p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2">
         <Label htmlFor="sizeType">Taglia (opzionale)</Label>
         <Controller
           name="sizeType"
@@ -212,6 +188,30 @@ export function DogForm({ open, onOpenChange, onSuccess, clientId, breeds, userR
           )}
         />
         {sizeFromBreed && (
+          <p className="text-xs text-muted-foreground">Valore ereditato dalla razza — puoi modificarlo</p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="coatType">Tipo di Pelo (opzionale)</Label>
+        <Controller
+          name="coatType"
+          control={form.control}
+          render={({ field }) => (
+            <Select value={field.value || '__none__'} onValueChange={(v) => field.onChange(v === '__none__' ? '' : v)}>
+              <SelectTrigger id="coatType">
+                <SelectValue placeholder="Seleziona tipo di pelo" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">Nessuno</SelectItem>
+                <SelectItem value="short">Corto</SelectItem>
+                <SelectItem value="medium">Medio</SelectItem>
+                <SelectItem value="long">Lungo</SelectItem>
+              </SelectContent>
+            </Select>
+          )}
+        />
+        {coatFromBreed && (
           <p className="text-xs text-muted-foreground">Valore ereditato dalla razza — puoi modificarlo</p>
         )}
       </div>
