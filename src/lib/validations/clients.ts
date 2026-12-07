@@ -32,8 +32,10 @@ export const createClientSchema = z.object({
     message: 'Devi accettare il trattamento dei dati personali',
   }),
   // Primo cane, facoltativo: un cliente senza cane si salva come prima. Sta qui
-  // e non in una seconda chiamata perche' un cliente creato e un cane fallito
-  // lascerebbero a meta' proprio il giro che questa parte serve a evitare.
+  // e non in una seconda chiamata dalla UI per risparmiare a chi inserisce il
+  // secondo giro da "Cani". Non e' una transazione: gli insert sono in fila, e
+  // se quello del cane fallisce il cliente resta creato senza. Il cane si
+  // aggiunge poi dalla sua scheda, che e' la strada di prima.
   // Nome vuoto vuol dire "nessun cane": chi apre la sezione e cambia idea non
   // deve restare bloccato da un errore su un campo che non voleva compilare.
   // Niente preprocess/transform: cambierebbero il tipo in ingresso e il

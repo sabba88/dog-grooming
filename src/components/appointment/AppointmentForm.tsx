@@ -274,9 +274,16 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
   if (editValues && !editInitialized && selectedDogId === editValues.dogId && services.length > 0) {
     setSelectedServiceId(editValues.serviceId)
     setDuration(editValues.duration)
-    // La durata arriva dalla prenotazione o dall'appuntamento esistente: e' una
-    // scelta gia' fatta, non un default. Scegliere il servizio non la azzera.
-    setDurationIsManual(true)
+    // Una durata e' "decisa da una persona" solo se non coincide con quella di
+    // listino del servizio gia' scelto: senza servizio (la prenotazione presa al
+    // telefono) o con una durata diversa dal listino, qualcuno l'ha scelta e non
+    // va sovrascritta. Se invece combacia col listino l'ha messa il listino, e
+    // cambiando servizio deve arrivare la durata del nuovo: dare per manuale
+    // anche quella bloccherebbe la durata di ogni appuntamento gia' pianificato.
+    const servizioInCorso = editValues.serviceId
+      ? services.find((s) => s.id === editValues.serviceId)
+      : undefined
+    setDurationIsManual(!servizioInCorso || editValues.duration !== servizioInCorso.duration)
     // Senza prezzo si lascia il campo vuoto: lo valorizzera' la scelta del servizio.
     if (editValues.price !== null) {
       setPriceEur(String(Math.round(editValues.price / 100)))
@@ -337,9 +344,13 @@ export function AppointmentForm({ prefilledSlot, availableStaff, mode = 'create'
   const handleStationChange = (value: string) => {
     const stationId = value === '__all__' ? null : value
     setSelectedStationId(stationId)
+    // Il servizio si azzera perche' il listino cambia da postazione a postazione.
+    // La durata no: e' il tempo promesso al cliente, e non dipende da dove sta il
+    // cane. Azzerandola qui, chi posiziona una prenotazione sceglieva prima la
+    // postazione e perdeva il tempo ipotizzato un attimo prima di scegliere il
+    // servizio, cioe' proprio nel giro che questa durata doveva attraversare.
     setSelectedServiceId(null)
-    setDuration(0)
-    setDurationIsManual(false)
+    if (!durationIsManual) setDuration(0)
     setPriceEur('')
     setBasePriceForMatrix(null)
     setPriceIsManual(false)
