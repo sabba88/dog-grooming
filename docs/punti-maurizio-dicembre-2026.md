@@ -27,8 +27,8 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` | **6 commit avanti**, solo in locale | il lotto 1 e questo documento |
-| `origin/dev` = `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
+| `dev` = `origin/dev` | `d0d66f0`, **8 commit avanti di `uat`** | il lotto 1 e questo documento |
+| `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
 Fino a `5ac0f70` il lavoro è **pushato su `uat`**: il deploy Vercel parte da solo
@@ -36,8 +36,8 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-Il **lotto 1 invece no**: è su `dev` in locale, non ancora pushato e non su
-`uat`. Maurizio non lo vede finché non si rilascia.
+Il **lotto 1 invece no**: è su `dev`, pushato su `origin/dev` il 07/12, ma non
+su `uat`. Maurizio non lo vede finché non si rilascia.
 
 ---
 
@@ -385,7 +385,7 @@ gli stessi file si fanno in un colpo solo.
 ### Lotto 1 — Le anomalie che bloccano l'uso quotidiano — ✅ fatto il 07/12/2026
 
 Tutti e cinque i punti implementati e verificati a video sul database di
-sviluppo. Su `dev` in locale, non ancora pushati e non su `uat`:
+sviluppo. Su `dev`, pushati su `origin/dev` il 07/12, non su `uat`:
 
 | | punto | commit |
 |---|---|---|
