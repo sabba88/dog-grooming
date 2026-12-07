@@ -51,6 +51,12 @@ interface AppointmentDetailProps {
    */
   onUpdated?: () => void
   autoFocusNotes?: boolean
+  /**
+   * Apre il dettaglio gia' in modifica. Lo usa "Posiziona" dal vassoio "Da
+   * pianificare": li' non si vuole uno spostamento secco, si vuole il form con
+   * dentro i dati della prenotazione, per completarlo con servizio e postazione.
+   */
+  autoEdit?: boolean
 }
 
 export function AppointmentDetail({
@@ -61,6 +67,7 @@ export function AppointmentDetail({
   onDeleted,
   onUpdated,
   autoFocusNotes = false,
+  autoEdit = false,
 }: AppointmentDetailProps) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [noteText, setNoteText] = useState('')
@@ -68,7 +75,9 @@ export function AppointmentDetail({
   const [editingStaff, setEditingStaff] = useState(false)
   const [selectedUserId, setSelectedUserId] = useState<string>('')
   const [activeUsers, setActiveUsers] = useState<{ id: string; name: string }[]>([])
-  const [isEditingAppointment, setIsEditingAppointment] = useState(false)
+  // Il dettaglio viene smontato alla chiusura, quindi il valore iniziale basta:
+  // riaprendolo su un altro appuntamento il componente nasce di nuovo.
+  const [isEditingAppointment, setIsEditingAppointment] = useState(autoEdit)
   // Chiusura: a prestazione finita si conferma il prezzo effettivo.
   const [isRepeating, setIsRepeating] = useState(false)
   const [closePriceEur, setClosePriceEur] = useState('')

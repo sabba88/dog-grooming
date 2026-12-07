@@ -86,6 +86,9 @@ export function AgendaView({ locations }: AgendaViewProps) {
   } | null>(null)
   const [selectedAppointmentId, setSelectedAppointmentId] = useState<string | null>(null)
   const [autoFocusNotes, setAutoFocusNotes] = useState(false)
+  // "Posiziona" dal vassoio apre il dettaglio gia' in modifica, non uno
+  // spostamento secco: la prenotazione va completata, non solo spostata.
+  const [autoEditAppointment, setAutoEditAppointment] = useState(false)
   const [deletingAppointmentId, setDeletingAppointmentId] = useState<string | null>(null)
   const [movingAppointment, setMovingAppointment] = useState<{
     id: string
@@ -240,6 +243,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
   const handleAppointmentClick = (id: string) => {
     if (movingAppointment) return
     setAutoFocusNotes(false)
+    setAutoEditAppointment(false)
     setSelectedAppointmentId(id)
   }
 
@@ -375,6 +379,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
   const handleDetailClose = () => {
     setSelectedAppointmentId(null)
     setAutoFocusNotes(false)
+    setAutoEditAppointment(false)
   }
 
   const handleContextAction = (action: ContextAction, id: string) => {
@@ -665,6 +670,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
                 onDeleted={handleAppointmentDeleted}
                 onUpdated={handleAppointmentUpdated}
                 autoFocusNotes={autoFocusNotes}
+                autoEdit={autoEditAppointment}
               />
             )}
           </SheetContent>
@@ -684,6 +690,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
                 onDeleted={handleAppointmentDeleted}
                 onUpdated={handleAppointmentUpdated}
                 autoFocusNotes={autoFocusNotes}
+                autoEdit={autoEditAppointment}
               />
             )}
           </DialogContent>
@@ -729,6 +736,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
                         onClick={() => {
                           setTrayOpen(false)
                           setAutoFocusNotes(false)
+                          setAutoEditAppointment(false)
                           setSelectedAppointmentId(appt.id)
                         }}
                       >
@@ -739,10 +747,15 @@ export function AgendaView({ locations }: AgendaViewProps) {
                         size="sm"
                         className="flex-1"
                         onClick={() => {
+                          // Non handleMoveStart: lo spostamento secco non chiede
+                          // mai servizio e durata, e la prenotazione resterebbe
+                          // incompleta. Qui serve il form, gia' precompilato.
                           setTrayOpen(false)
                           setSelectedDate(start)
                           setViewMode('day')
-                          void handleMoveStart(appt.id)
+                          setAutoFocusNotes(false)
+                          setAutoEditAppointment(true)
+                          setSelectedAppointmentId(appt.id)
                         }}
                       >
                         Posiziona
