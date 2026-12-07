@@ -380,7 +380,21 @@ gli stessi file si fanno in un colpo solo.
 > Le stime sono a spanne: servono a mettere i lotti in scala fra loro, non a
 > prendere un impegno con lui.
 
-### Lotto 1 — Le anomalie che bloccano l'uso quotidiano
+### Lotto 1 — Le anomalie che bloccano l'uso quotidiano — ✅ fatto il 07/12/2026
+
+Tutti e cinque i punti implementati e verificati a video sul database di
+sviluppo. Cinque commit su `dev`, non ancora portati su `uat`:
+
+| | punto | commit |
+|---|---|---|
+| 1A | durata che non si perde più | `480c25c` |
+| 1B | "Posiziona" apre il form | `f6bd30c` |
+| 1C | telefono dalla sequenza iniziale | `83171c0` |
+| 1D + 1E | cliente senza telefono, e cane nello stesso form | `cb1a9cd` |
+
+`npx tsc --noEmit` pulito, 52 test verdi, eslint senza errori (restano due
+avvisi `react-hooks/exhaustive-deps` preesistenti su effetti non toccati).
+
 
 **1A. La durata ipotizzata non si perde più** (A1) — ✅ *fatto*
 
@@ -393,11 +407,11 @@ Risolto con una bandiera `durationIsManual` in `AppointmentForm`, speculare a
   torna a 0
 - `handleServiceChange` applica la durata di listino **solo se è spenta**
 
-Il "viceversa" non andava toccato (vedi anomalia 1). Resta la verifica a video:
-prenoto a 90 min senza servizio → pianifico → scelgo il servizio da 60 → la
-durata deve restare 90.
+Il "viceversa" non andava toccato (vedi anomalia 1). Verificato a video: con una
+prenotazione a 90 minuti, scegliendo poi un servizio da 30 la durata è rimasta
+90; e in un appuntamento nuovo lo stesso servizio continua a portare i suoi 30.
 
-**1B. "Posiziona" apre il form invece di spostare e basta** (A2) — *~1 giorno*
+**1B. "Posiziona" apre il form invece di spostare e basta** (A2) — ✅ *fatto*
 
 - nel vassoio (`AgendaView.tsx:741-748`) il pulsante apre `AppointmentForm` in
   `mode="edit"` con gli `initialValues` già costruiti da
@@ -408,7 +422,7 @@ durata deve restare 90.
   cliente, cane e durata già dentro, e chiede servizio e postazione;
   (b) trascino un blocco da una cella all'altra → si sposta e basta, nessun form
 
-**1C. Ricerca telefono dalla sequenza iniziale** (A5) — *~mezza giornata*
+**1C. Ricerca telefono dalla sequenza iniziale** (A5) — ✅ *fatto*
 
 - **prima**: guardare su UAT come sono scritti i numeri (prefisso? spazi?)
 - `lib/queries/clients.ts:224-229` da `%x%` a `x%`, su `phone`, `phone2`, `phone3`
@@ -417,14 +431,14 @@ durata deve restare 90.
 - verifica: cercare un numero per cui oggi funziona il pezzo centrale, e
   controllare che l'inizio continui a funzionare
 
-**1D. Il cliente senza telefono si può continuare a modificare** (A4) — *~1 ora*
+**1D. Il cliente senza telefono si può continuare a modificare** (A4) — ✅ *fatto*
 
 - `lib/validations/clients.ts:35-37`: nominativo e telefono facoltativi anche in
   `updateClientSchema`, come già in creazione
 - la segnalazione rossa nell'elenco resta
 - verifica: creo un cliente senza telefono, poi gli aggiungo la mail e salvo
 
-**1E. Cliente e cane in un giro solo** (A3) — *~1 giorno*
+**1E. Cliente e cane in un giro solo** (A3) — ✅ *fatto*
 
 - portare il blocco cane dentro `ClientForm` su `/clients`, riusando quello che
   già esiste in `QuickDogForm`
@@ -502,8 +516,8 @@ stanno su `MIX`.
 
 ## Ordine consigliato
 
-1. **Lotto 1** — tutto sbloccato, si parte: 1A, 1B, 1C, 1D, 1E. Sono le anomalie,
-   quelle che lo rallentano
+1. ~~**Lotto 1** — 1A, 1B, 1C, 1D, 1E, le anomalie che lo rallentano~~ ✅ fatto
+   il 07/12/2026, su `dev`
 2. **Lotto 2** (2A, 2C, 2D; 2B dopo 2D) — si vedono subito, costano poco
 3. **Lotto 3** — export
 4. **Lotto 4** — i due grossi, con le bozze davanti
