@@ -7,13 +7,14 @@ import { useAction } from 'next-safe-action/hooks'
 import { toast } from 'sonner'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { useLocationSelector } from '@/hooks/useLocationSelector'
+import { useBookingWeek, BOOKING_WEEK_KEY } from '@/hooks/useBookingWeek'
 import { DateNavigation } from '@/components/schedule/DateNavigation'
 import { DateStrip } from '@/components/schedule/DateStrip'
 import { BookingBlock } from './BookingBlock'
 import { PhoneBadge } from '@/components/appointment/PhoneBadge'
 import { BookingForm, type BookingInitialValues } from './BookingForm'
 import { BookingWeekGrid } from './BookingWeekGrid'
-import { getBookingDayData, getBookingWeekData, deleteBooking, moveBooking } from '@/lib/actions/bookings'
+import { getBookingDayData, deleteBooking, moveBooking } from '@/lib/actions/bookings'
 import {
   computeOverlapLanes,
   generateTimeSlots,
@@ -122,28 +123,10 @@ export function BookingCalendar({ locations }: BookingCalendarProps) {
     enabled: !!selectedLocationId && isHydrated,
   })
 
-  const weekStartStr = format(weekStart, 'yyyy-MM-dd')
-  const { data: weekData, isLoading: isWeekLoading } = useQuery({
-    queryKey: ['bookings-week', selectedLocationId, weekStartStr],
-    queryFn: async () => {
-      if (!selectedLocationId) return null
-      const result = await getBookingWeekData({
-        locationId: selectedLocationId,
-        weekStart: weekStartStr,
-      })
-      if (!result?.data) return null
-      return {
-        bookings: result.data.bookings.map((b) => ({
-          ...b,
-          startTime: new Date(b.startTime),
-          endTime: new Date(b.endTime),
-        })),
-        stationCount: result.data.stationCount,
-        businessHours: result.data.businessHours,
-        staffShifts: result.data.staffShifts,
-      }
-    },
-    enabled: !!selectedLocationId && isHydrated && viewMode === 'week',
+  const { data: weekData, isLoading: isWeekLoading } = useBookingWeek({
+    locationId: selectedLocationId,
+    weekStart,
+    enabled: isHydrated && viewMode === 'week',
   })
 
   const { execute: executeDelete } = useAction(deleteBooking, {
@@ -152,7 +135,7 @@ export function BookingCalendar({ locations }: BookingCalendarProps) {
       setDeletingId(null)
       setEditing(null)
       queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: ['bookings-week'] })
+      queryClient.invalidateQueries({ queryKey: [BOOKING_WEEK_KEY] })
     },
     onError: () => toast.error('Errore durante la cancellazione'),
   })
@@ -161,7 +144,7 @@ export function BookingCalendar({ locations }: BookingCalendarProps) {
     onSuccess: () => {
       toast.success('Prenotazione spostata')
       queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: ['bookings-week'] })
+      queryClient.invalidateQueries({ queryKey: [BOOKING_WEEK_KEY] })
       queryClient.invalidateQueries({ queryKey: ['agenda-unplanned'] })
     },
     onError: () => toast.error('Errore durante lo spostamento'),
@@ -316,7 +299,7 @@ export function BookingCalendar({ locations }: BookingCalendarProps) {
     setEditing(null)
     setEditingTime(null)
     queryClient.invalidateQueries({ queryKey })
-      queryClient.invalidateQueries({ queryKey: ['bookings-week'] })
+      queryClient.invalidateQueries({ queryKey: [BOOKING_WEEK_KEY] })
   }
 
   const handleBlockClick = (id: string) => {

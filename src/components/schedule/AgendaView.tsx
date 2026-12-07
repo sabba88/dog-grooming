@@ -89,6 +89,8 @@ export function AgendaView({ locations }: AgendaViewProps) {
   // "Posiziona" dal vassoio apre il dettaglio gia' in modifica, non uno
   // spostamento secco: la prenotazione va completata, non solo spostata.
   const [autoEditAppointment, setAutoEditAppointment] = useState(false)
+  // Lo decide il dettaglio: dentro c'e' un passaggio che mostra la settimana intera.
+  const [detailWide, setDetailWide] = useState(false)
   const [deletingAppointmentId, setDeletingAppointmentId] = useState<string | null>(null)
   const [movingAppointment, setMovingAppointment] = useState<{
     id: string
@@ -380,6 +382,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
     setSelectedAppointmentId(null)
     setAutoFocusNotes(false)
     setAutoEditAppointment(false)
+    setDetailWide(false)
   }
 
   const handleContextAction = (action: ContextAction, id: string) => {
@@ -677,7 +680,9 @@ export function AgendaView({ locations }: AgendaViewProps) {
         </Sheet>
       ) : (
         <Dialog open={!!selectedAppointmentId} onOpenChange={(open) => { if (!open) handleDetailClose() }}>
-          <DialogContent className="max-w-md">
+          {/* Il dettaglio sta stretto, ma il passaggio "ripeti appuntamento"
+              mostra la griglia della settimana e ha bisogno di respiro. */}
+          <DialogContent className={detailWide ? 'max-w-md sm:max-w-3xl' : 'max-w-md'}>
             <DialogHeader>
               <DialogTitle>Dettaglio appuntamento</DialogTitle>
             </DialogHeader>
@@ -691,6 +696,7 @@ export function AgendaView({ locations }: AgendaViewProps) {
                 onUpdated={handleAppointmentUpdated}
                 autoFocusNotes={autoFocusNotes}
                 autoEdit={autoEditAppointment}
+                onWideChange={setDetailWide}
               />
             )}
           </DialogContent>

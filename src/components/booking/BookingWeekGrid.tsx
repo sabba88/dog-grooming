@@ -1,5 +1,6 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { addDays, format, isToday } from 'date-fns'
 import { it } from 'date-fns/locale'
 import { generateTimeSlots, timeToMinutes, utcMinutesOfDay, weekSlotState } from '@/lib/utils/schedule'
@@ -35,9 +36,26 @@ interface BookingWeekGridProps {
   staffShifts: StaffShift[]
   isLoading?: boolean
   onSlotClick: (date: string, time: string) => void
-  onDayClick: (date: string) => void
+  /**
+   * Manca a chi sta solo scegliendo un quarto d'ora: li' l'intestazione del
+   * giorno resta un'etichetta, perche' aprire la giornata porterebbe via dalla
+   * scelta in corso.
+   */
+  onDayClick?: (date: string) => void
   onPrevWeek: () => void
   onNextWeek: () => void
+  /**
+   * Quanto puo' crescere in altezza la parte che scorre. Serve dentro un
+   * dialog, dove una griglia alta tutta la giornata spinge fuori schermo i
+   * pulsanti della settimana.
+   */
+  bodyMaxHeight?: string
+  /**
+   * Il quarto d'ora proposto: incorniciato e portato in vista all'apertura,
+   * altrimenti chi arriva qui da una proposta deve ritrovarla a occhio fra
+   * cinquanta righe uguali.
+   */
+  highlight?: { date: string; time: string }
 }
 
 // Righe piu' basse che nella vista giornaliera: qui una cella non contiene testo,
@@ -67,6 +85,8 @@ export function BookingWeekGrid({
   onDayClick,
   onPrevWeek,
   onNextWeek,
+  bodyMaxHeight,
+  highlight,
 }: BookingWeekGridProps) {
   const weekDates = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
   const { from, to } = computeWeekRange(businessHours)
@@ -106,6 +126,24 @@ export function BookingWeekGrid({
 
   const label = `${format(weekStart, 'd MMM', { locale: it })}–${format(addDays(weekStart, 6), 'd MMM yyyy', { locale: it })}`
   const gridCols = `56px repeat(7, minmax(0, 1fr))`
+
+  // La cella proposta va portata in vista: con gli orari di apertura di un
+  // negozio le righe sono cinquanta e quella delle 17:00 nasce sotto il bordo.
+  // Dipende anche da slots.length perche' al primo render i dati non ci sono
+  // ancora e la griglia e' vuota.
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const highlightRef = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const body = bodyRef.current
+    const cell = highlightRef.current
+    if (!body || !cell) return
+    // Si muove solo la griglia, a mano: scrollIntoView porta in vista la cella
+    // scorrendo anche quello che sta intorno, e dentro un dialog o un riquadro
+    // da telefono significa aprirlo gia' scorrito in fondo, con la proposta
+    // fuori schermo.
+    const posizione = cell.getBoundingClientRect().top - body.getBoundingClientRect().top
+    body.scrollTop += posizione - body.clientHeight / 2
+  }, [highlight?.date, highlight?.time, slots.length])
 
   return (
     <div className="flex flex-col gap-3">
@@ -147,30 +185,37 @@ export function BookingWeekGrid({
         </p>
       )}
 
-      <div className="overflow-auto rounded-lg border">
+      <div ref={bodyRef} className="overflow-auto rounded-lg border" style={{ maxHeight: bodyMaxHeight }}>
         {/* Intestazione: i giorni della settimana */}
         <div className="sticky top-0 z-10 grid border-b bg-card" style={{ gridTemplateColumns: gridCols }}>
           <div className="p-2 text-xs font-medium text-muted-foreground">Orario</div>
           {weekDates.map((date) => {
             const key = format(date, 'yyyy-MM-dd')
             const count = (perDay.get(key) ?? []).length
-            return (
-              <button
-                key={key}
-                onClick={() => onDayClick(key)}
-                className={cn(
-                  'border-l p-2 text-left transition-colors hover:bg-primary/5',
-                  isToday(date) && 'bg-primary/5'
-                )}
-                title="Apri la giornata"
-              >
+            const intestazione = (
+              <>
                 <span className="block text-xs font-medium capitalize">
                   {format(date, 'EEE d/MM', { locale: it })}
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
                   {count === 0 ? '—' : `${count} pren.`}
                 </span>
+              </>
+            )
+            const classi = cn('border-l p-2 text-left', isToday(date) && 'bg-primary/5')
+            return onDayClick ? (
+              <button
+                key={key}
+                onClick={() => onDayClick(key)}
+                className={cn(classi, 'transition-colors hover:bg-primary/5')}
+                title="Apri la giornata"
+              >
+                {intestazione}
               </button>
+            ) : (
+              <div key={key} className={classi}>
+                {intestazione}
+              </div>
             )
           })}
         </div>
@@ -229,14 +274,18 @@ export function BookingWeekGrid({
                     ? `${slot} · ${Math.max(free, 0)} di ${stationCount} libere${collaboratori}`
                     : `${slot} · ${occupied} prenotate${collaboratori}`
 
+                const proposto = highlight?.date === key && highlight.time === slot
+
                 return (
                   <button
                     key={key}
+                    ref={proposto ? highlightRef : undefined}
                     onClick={() => onSlotClick(key, slot)}
-                    title={titolo}
+                    title={proposto ? `${titolo} · proposto` : titolo}
                     aria-label={`Prenota ${format(date, 'EEEE d MMMM', { locale: it })} alle ${slot}`}
                     className={cn(
                       'border-l transition-opacity hover:opacity-70',
+                      proposto && 'ring-2 ring-inset ring-primary',
                       isHour ? 'border-t border-t-border' : 'border-t border-t-border/25',
                       state === 'chiuso' && 'bg-slot-closed',
                       state === 'capacita_ignota' && 'bg-slot-unknown',

@@ -27,7 +27,7 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` | **avanti di `uat`** | lotti 1, 2 e 3 e questo documento |
+| `dev` | **avanti di `uat`** | lotti 1, 2, 3 e 4A e questo documento |
 | `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
@@ -36,7 +36,7 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-I **lotti 1, 2 e 3 invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio
+I **lotti 1, 2, 3 e 4A invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio
 non vede niente finché non si rilascia. Per sapere quanto `dev` è avanti:
 `git rev-list --count origin/uat..dev`. E il lotto 2 porta una **migration**:
 vedi 2D.
@@ -119,7 +119,10 @@ momento in cui si conferma. La nota lasciata qui — "ordinarla quando si fa il
 punto 1" — è stata chiusa insieme: ora elenca i collaboratori nell'ordine deciso
 dal negozio.
 
-### 5) Saturazione delle giornate quando si riprogramma — ❌ DA FARE
+### 5) Saturazione delle giornate quando si riprogramma — ✅ FATTO il 07/12 *(su `dev`)*
+
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 4A.
 
 Il "prossimo appuntamento" parte da quattro settimane dopo e mostra un normale
 selettore di data e ora: nessuna vista della saturazione.
@@ -373,7 +376,7 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | P2 | stesso ordine ovunque | 🟡 ordine fatto, colonne no — 1 domanda aperta |
 | P3 | slot diviso per collaboratore | ❌ da fare |
 | P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `dev`)* |
-| P5 | saturazione in riprogrammazione | ❌ da fare |
+| P5 | saturazione in riprogrammazione | ✅ fatto *(07/12, su `dev`)* |
 | P6 | doppia tendina ricerca cliente | ✅ fatto (tre campi) |
 | P7 | export altre tabelle | ✅ fatto *(07/12, su `dev`)* |
 | P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `dev`)* |
@@ -386,12 +389,12 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | A5 | ricerca telefono | ✅ fatto *(07/12, su dev)* |
 | A6 | razze MIX | ⚠️ serve decisione |
 
-**Fatto: 12** (P6 da prima; A1-A5 e P1, P4, P7, P8, P9, P10 il 07/12, su `dev` e
-non ancora su `uat`) — **parziale: 1** (P2, ordine sì / colonne no) — **da fare:
-2** (P3, P5) — **in attesa di una decisione: 1** (A6).
+**Fatto: 13** (P6 da prima; A1-A5 e P1, P4, P5, P7, P8, P9, P10 il 07/12, su
+`dev` e non ancora su `uat`) — **parziale: 1** (P2, ordine sì / colonne no) —
+**da fare: 1** (P3) — **in attesa di una decisione: 1** (A6).
 
-Punti non chiusi: **4 su 16**, e due di questi (P2 e A6) aspettano una risposta
-sua, non del codice. Restano da scrivere solo i due lavori grossi (P3, P5).
+Punti non chiusi: **3 su 16**, e due di questi (P2 e A6) aspettano una risposta
+sua, non del codice. Resta da scrivere un lavoro solo, il più grosso (P3).
 
 ---
 
@@ -514,6 +517,7 @@ errore nuovo (restano un errore e tredici avvisi preesistenti, in file non
 toccati — `ui/sidebar.tsx` e `queries/dashboard.ts`).
 
 **⚠️ Questo lotto porta una migration, e va fatta PRIMA del push su `uat`.**
+È l'unica dei quattro lotti: il 3 e il 4A non toccano il database.
 
 ```
 npm run db:sql:uat drizzle/0010_ordine_collaboratori.sql
@@ -670,13 +674,50 @@ Le scelte che non erano scontate:
 Fuori ambito: la cassa dello shop (`CheckoutClient`) usa la stessa tabella ma è
 il banco di vendita, non un elenco da portare via.
 
-### Lotto 4 — I due lavori grossi
+### Lotto 4 — I due lavori grossi — 🟡 4A fatto il 07/12/2026, 4B no
 
-**4A. Saturazione nella riprogrammazione** (P5) — *~2 giorni*
+**4A. Saturazione nella riprogrammazione** (P5) — ✅ fatto il 07/12/2026, su `dev`
 
-- innestare `BookingWeekGrid` nel passaggio "prossimo appuntamento" di
-  `AppointmentDetail`, al posto del selettore di data
-- è riuso, non roba nuova: stesso semaforo della prenotazione
+"Ripeti appuntamento" non apre più il form su una data secca: apre la settimana
+della proposta con lo stesso semaforo della prenotazione, e il form viene dopo.
+
+Le scelte che non erano scontate:
+
+- **La proposta resta a un clic.** Prima bastava confermare un form già pieno
+  con "fra quattro settimane, stessa ora". Obbligare a cercare una cella avrebbe
+  peggiorato il caso frequente per migliorare quello raro: ora la proposta è
+  scritta in testa — "Di solito si torna dopo quattro settimane: venerdì 18
+  dicembre alle 18:00" — con un pulsante **Va bene**, e la stessa cella è
+  incorniciata nella griglia e portata in vista da sola
+- **La griglia è quella della prenotazione, non una copia.** Stesso componente,
+  stessi colori, stessa lettura: i dati della settimana passano ora da un unico
+  `hooks/useBookingWeek.ts` che serve sia la vista settimanale sia questa
+  scelta. Due copie della stessa query prima o poi raccontano cose diverse
+- **Niente cache mentre si sceglie.** La vista settimanale tiene i dati un
+  minuto, qui no, e dopo aver creato l'appuntamento la settimana viene
+  ricaricata: ripetendo due cani di fila, il secondo deve vedere il posto che il
+  primo ha appena occupato
+- **Il riquadro si allarga** solo dentro questo passaggio, e torna stretto
+  appena si esce: sette colonne in 512px si leggerebbero scorrendo in orizzontale
+- **Si può cambiare idea** senza ricominciare: "Scegli un altro giorno" riporta
+  alla griglia, e il form riparte sul nuovo quarto d'ora
+
+**Quello che questa griglia non dice**, ed è bene saperlo prima di mostrargliela:
+il colore è della **sede**, non della persona. Verde vuol dire che restano
+postazioni e collaboratori liberi, non che siano liberi *quel* collaboratore e
+*quella* postazione, che il nuovo appuntamento eredita dal vecchio. Se sono
+occupati, la segnalazione arriva alla conferma come prima — quel controllo non
+l'ho toccato. È esattamente il buco che chiuderebbe P3.
+
+File toccati: `components/booking/BookingWeekPicker.tsx` e
+`hooks/useBookingWeek.ts` (nuovi), `components/booking/BookingWeekGrid.tsx`,
+`components/booking/BookingCalendar.tsx`,
+`components/appointment/AppointmentDetail.tsx`,
+`components/schedule/AgendaView.tsx`. **Nessuna migration.**
+
+Provato a video, su desktop e su telefono: proposta accettata in un clic, cella
+scelta a mano, ritorno alla griglia e seconda scelta, appuntamento creato e poi
+ritrovato nella griglia della stessa settimana.
 
 **4B. Slot settimanale diviso per collaboratore** (P3) — *~3-4 giorni*
 
@@ -703,16 +744,18 @@ stanno su `MIX`.
    il 07/12/2026, su `dev`
 3. ~~**Lotto 3** — export sulle tabelle che ne erano prive~~ ✅ fatto
    il 07/12/2026, su `dev`
-4. **Rilascio su `uat`** — i tre lotti in blocco: prima la migration 0010 sul
+4. **Rilascio su `uat`** — i quattro lotti in blocco: prima la migration 0010 sul
    database di uat, poi il push (che fa partire il deploy da solo), e poi lui
    ripopola l'agenda da lì come chiede
-5. **Lotto 4** — i due grossi, con le bozze davanti
-6. **Lotto 5** — MIX, quando arrivano le sigle
+5. ~~**Lotto 4A** — saturazione quando si riprogramma~~ ✅ fatto il 07/12/2026,
+   su `dev`
+6. **Lotto 4B** — P3, il più grosso, con le bozze davanti
+7. **Lotto 5** — MIX, quando arrivano le sigle
 
-I tre lotti hanno chiuso undici punti (A1-A5, P1, P4, P7, P8, P9, P10) e ne hanno
-portato uno a metà (P2). Restano aperti **quattro punti su sedici**, e due di
-quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene farlo
-adesso: è tutto quello che gli dà fastidio ogni giorno, e il lotto 4 non vale la
+I quattro lotti hanno chiuso dodici punti (A1-A5, P1, P4, P5, P7, P8, P9, P10) e
+ne hanno portato uno a metà (P2). Restano aperti **tre punti su sedici**, e due
+di quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene
+farlo adesso: è tutto quello che gli dà fastidio ogni giorno, e il 4B non vale la
 pena aspettarlo.
 
 **Le due domande da fargli**, perché sbloccano P2 e A6:

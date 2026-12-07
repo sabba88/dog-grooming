@@ -8,7 +8,7 @@ import { formatPriceOrDash, formatDuration, getCoOwners, isMissingValue } from '
 import { isDaPianificare, missingPlanningFields, phoneLabel } from '@/lib/utils/appointment'
 import { PhoneBadge } from '@/components/appointment/PhoneBadge'
 import { MissingValue } from '@/components/client/MissingValue'
-import { format } from 'date-fns'
+import { format, parseISO } from 'date-fns'
 import { it } from 'date-fns/locale'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
@@ -30,6 +30,9 @@ import { OverlapDialog } from './OverlapDialog'
 import { toast } from 'sonner'
 import Link from 'next/link'
 import { AppointmentForm } from '@/components/appointment/AppointmentForm'
+import { BookingWeekPicker } from '@/components/booking/BookingWeekPicker'
+import { useQueryClient } from '@tanstack/react-query'
+import { BOOKING_WEEK_KEY } from '@/hooks/useBookingWeek'
 
 interface ServiceNote {
   id: string
@@ -57,6 +60,12 @@ interface AppointmentDetailProps {
    * dentro i dati della prenotazione, per completarlo con servizio e postazione.
    */
   autoEdit?: boolean
+  /**
+   * Il passaggio "prossimo appuntamento" mostra la griglia della settimana, sette
+   * colonne: chi ospita il dettaglio allarga il riquadro, altrimenti la griglia
+   * si legge solo scorrendo in orizzontale. Passare una funzione stabile.
+   */
+  onWideChange?: (wide: boolean) => void
 }
 
 export function AppointmentDetail({
@@ -68,7 +77,9 @@ export function AppointmentDetail({
   onUpdated,
   autoFocusNotes = false,
   autoEdit = false,
+  onWideChange,
 }: AppointmentDetailProps) {
+  const queryClient = useQueryClient()
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [noteText, setNoteText] = useState('')
   const [serviceNotes, setServiceNotes] = useState<ServiceNote[]>([])
@@ -79,6 +90,8 @@ export function AppointmentDetail({
   const [isEditingAppointment, setIsEditingAppointment] = useState(autoEdit)
   // Chiusura: a prestazione finita si conferma il prezzo effettivo.
   const [isRepeating, setIsRepeating] = useState(false)
+  // Il quarto d'ora scelto nella griglia: finche' e' nullo si sta ancora scegliendo.
+  const [repeatSlot, setRepeatSlot] = useState<{ date: string; time: string } | null>(null)
   const [closePriceEur, setClosePriceEur] = useState('')
   const [lastVisit, setLastVisit] = useState<LastDogVisit | null>(null)
   const notesTextareaRef = useRef<HTMLTextAreaElement>(null)
@@ -207,6 +220,12 @@ export function AppointmentDetail({
     loadActiveUsers({})
   }, [])
 
+  // Avvisa chi ospita il dettaglio che qui dentro serve piu' spazio.
+  useEffect(() => {
+    onWideChange?.(isRepeating)
+    return () => onWideChange?.(false)
+  }, [isRepeating, onWideChange])
+
   // Allinea i campi editabili all'appuntamento appena caricato. L'aggiornamento
   // avviene durante il render (pattern React per lo stato derivato) invece che da un
   // effect, che mostrerebbe per un render i campi ancora vuoti.
@@ -255,20 +274,60 @@ export function AppointmentDetail({
 
   if (isRepeating) {
     // Giorno e ora non si ereditano: si riparte da quattro settimane dopo, il
-    // ritmo abituale di una toelettatura, e si correggono nel form.
+    // ritmo abituale di una toelettatura. Prima pero' si guarda la settimana:
+    // decidere quando rivedere un cane senza sapere quanto e' pieno quel giorno
+    // significa scoprirlo dopo, quando il cliente ha gia' detto di si'.
     const suggested = new Date(startTime.getTime() + 28 * 24 * 60 * 60 * 1000)
+    // La data in UTC come la griglia, non in locale: l'ora accanto esce da
+    // formatTime, che legge le ore UTC, e mescolare i due fusi sposterebbe di un
+    // giorno gli appuntamenti di tarda sera.
+    const suggestedSlot = {
+      date: suggested.toISOString().slice(0, 10),
+      time: formatTime(startTime),
+    }
+
+    if (!repeatSlot) {
+      return (
+        <div className="flex flex-col gap-4 p-4">
+          <p className="text-sm text-muted-foreground">
+            Nuovo appuntamento per {appointment.dogName} ({clientName}): i dati sono
+            ripresi da questo, giorno e ora si scelgono qui.
+          </p>
+          <BookingWeekPicker
+            locationId={locationId}
+            suggested={suggestedSlot}
+            onPick={(date, time) => setRepeatSlot({ date, time })}
+          />
+          <Button variant="outline" onClick={() => setIsRepeating(false)}>
+            Annulla
+          </Button>
+        </div>
+      )
+    }
+
     return (
       <div className="flex flex-col gap-4 p-4">
-        <p className="text-sm text-muted-foreground">
-          Nuovo appuntamento per {appointment.dogName} ({clientName}): i dati sono
-          ripresi da questo, giorno e ora si scelgono qui.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            {appointment.dogName} ({clientName}),{' '}
+            <span className="font-medium text-foreground">
+              {format(parseISO(repeatSlot.date), 'EEEE d MMMM', { locale: it })} alle {repeatSlot.time}
+            </span>
+          </p>
+          <Button variant="ghost" size="sm" onClick={() => setRepeatSlot(null)}>
+            Scegli un altro giorno
+          </Button>
+        </div>
         <AppointmentForm
+          // Il form legge data e ora solo alla nascita: senza chiave, tornare
+          // indietro e scegliere un altro quarto d'ora lascerebbe i campi fermi
+          // sul primo.
+          key={`${repeatSlot.date}T${repeatSlot.time}`}
           mode="create"
           editableSlot
           prefilledSlot={{
-            date: format(suggested, 'yyyy-MM-dd'),
-            time: formatTime(startTime),
+            date: repeatSlot.date,
+            time: repeatSlot.time,
             locationId,
           }}
           availableStaff={activeUsers}
@@ -283,11 +342,19 @@ export function AppointmentDetail({
             stationId: appointment.stationId,
           }}
           onSuccess={() => {
+            // La settimana resta in cache un minuto: senza questo, ripetendo due
+            // cani di fila il secondo vedrebbe una griglia in cui il primo
+            // appuntamento non c'e' ancora.
+            queryClient.invalidateQueries({ queryKey: [BOOKING_WEEK_KEY] })
             setIsRepeating(false)
+            setRepeatSlot(null)
             onUpdated?.()
             onClose()
           }}
-          onCancel={() => setIsRepeating(false)}
+          onCancel={() => {
+            setIsRepeating(false)
+            setRepeatSlot(null)
+          }}
         />
       </div>
     )
@@ -557,7 +624,7 @@ export function AppointmentDetail({
           e cancellare non deve stare a un dito di distanza dalle altre. */}
       <div className="flex flex-col gap-3 pt-4 border-t">
         <div className="grid grid-cols-2 gap-2">
-          <Button variant="outline" onClick={() => setIsRepeating(true)}>
+          <Button variant="outline" onClick={() => { setRepeatSlot(null); setIsRepeating(true) }}>
             <CalendarPlus className="size-4 mr-2" />
             Ripeti appuntamento
           </Button>
