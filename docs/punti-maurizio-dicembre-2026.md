@@ -119,10 +119,17 @@ momento in cui si conferma. La nota lasciata qui — "ordinarla quando si fa il
 punto 1" — è stata chiusa insieme: ora elenca i collaboratori nell'ordine deciso
 dal negozio.
 
-### 5) Saturazione delle giornate quando si riprogramma — ✅ FATTO il 07/12 *(su `dev`)*
+### 5) Saturazione delle giornate quando si riprogramma — ✅ FATTO il 07/12 *(su `dev`)* — 1 domanda aperta
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 4A.
+
+> **Del punto 5 non abbiamo le sue parole**, solo la parafrasi "quando si
+> riprogramma". È stato fatto su **"Ripeti appuntamento"**, cioè il prossimo
+> appuntamento dello stesso cane: è il percorso che parte da +28 giorni, quello
+> descritto qui sotto. Se per "riprogrammare" intendeva anche **spostare un
+> appuntamento che esiste già** (Modifica, o il trascinamento nell'agenda), lì
+> la saturazione non si vede ancora: da chiedergli.
 
 Il "prossimo appuntamento" parte da quattro settimane dopo e mostra un normale
 selettore di data e ora: nessuna vista della saturazione.
@@ -376,7 +383,7 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | P2 | stesso ordine ovunque | 🟡 ordine fatto, colonne no — 1 domanda aperta |
 | P3 | slot diviso per collaboratore | ❌ da fare |
 | P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `dev`)* |
-| P5 | saturazione in riprogrammazione | ✅ fatto *(07/12, su `dev`)* |
+| P5 | saturazione in riprogrammazione | ✅ fatto *(07/12, su `dev`)* — 1 domanda sull'ambito |
 | P6 | doppia tendina ricerca cliente | ✅ fatto (tre campi) |
 | P7 | export altre tabelle | ✅ fatto *(07/12, su `dev`)* |
 | P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `dev`)* |
@@ -715,9 +722,21 @@ File toccati: `components/booking/BookingWeekPicker.tsx` e
 `components/appointment/AppointmentDetail.tsx`,
 `components/schedule/AgendaView.tsx`. **Nessuna migration.**
 
-Provato a video, su desktop e su telefono: proposta accettata in un clic, cella
-scelta a mano, ritorno alla griglia e seconda scelta, appuntamento creato e poi
-ritrovato nella griglia della stessa settimana.
+Provato a video su sviluppo, con due appuntamenti veri:
+
+- **Pluto, 20/11, da pianificare** (senza collaboratore né postazione): cella
+  scelta a mano, ritorno alla griglia e seconda scelta — il form riparte sul
+  quarto d'ora nuovo — appuntamento creato e poi ritrovato nella griglia della
+  stessa settimana, che intanto si era aggiornata
+- **SASHA, 22/09, pianificato** (Federica, Postazione 1): "Va bene" porta al
+  form con **collaboratore e postazione già dentro**, e ripetendolo una seconda
+  volta sullo stesso quarto d'ora la conferma risponde "Lo slot e' gia'
+  occupato" con gli orari alternativi. Il controllo di sovrapposizione quindi
+  continua a funzionare dopo la scelta dalla griglia
+- su telefono è stata provata **la sola apertura** della scelta: la griglia ci
+  sta, e il riquadro si apre in cima, sulla proposta
+
+I dati di prova sono stati cancellati.
 
 **4B. Slot settimanale diviso per collaboratore** (P3) — *~3-4 giorni*
 
@@ -758,12 +777,15 @@ di quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene
 farlo adesso: è tutto quello che gli dà fastidio ogni giorno, e il 4B non vale la
 pena aspettarlo.
 
-**Le due domande da fargli**, perché sbloccano P2 e A6:
+**Le tre domande da fargli**: due sbloccano P2 e A6, la terza dice se il punto 5
+è chiuso davvero:
 
 - i collaboratori che non sono in turno quel giorno: la colonna sparisce (come
   adesso) o resta lì vuota?
 - razze MIX: quali sigle vuole — tutte e quindici (3 peli × 5 taglie) o solo
   quelle che usa davvero?
+- "quando si riprogramma" del punto 5: intendeva il **prossimo appuntamento**
+  (fatto) o anche lo **spostamento di uno che esiste già** (non fatto)?
 
 ### Vecchi punti ancora aperti (mail 16-17/09/2026)
 
