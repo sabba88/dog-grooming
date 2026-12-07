@@ -372,7 +372,7 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `dev`)* |
 | P5 | saturazione in riprogrammazione | ❌ da fare |
 | P6 | doppia tendina ricerca cliente | ✅ fatto (tre campi) |
-| P7 | export altre tabelle | 🟡 3 fatte, 6 da fare |
+| P7 | export altre tabelle | ✅ fatto *(07/12, su `dev`)* |
 | P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `dev`)* |
 | P9 | tornare indietro da clienti | ✅ fatto *(07/12, su `dev`)* |
 | P10 | caratteri più grandi | ✅ fatto *(07/12, su `dev`)* |
@@ -383,13 +383,12 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | A5 | ricerca telefono | ✅ fatto *(07/12, su dev)* |
 | A6 | razze MIX | ⚠️ serve decisione |
 
-**Fatto: 11** (P6 da prima; A1-A5 e P1, P4, P8, P9, P10 il 07/12, su `dev` e non
-ancora su `uat`) — **parziale: 2** (P7 export, P2 ordine sì / colonne no) — **da
-fare: 2** (P3, P5) — **in attesa di una decisione: 1** (A6).
+**Fatto: 12** (P6 da prima; A1-A5 e P1, P4, P7, P8, P9, P10 il 07/12, su `dev` e
+non ancora su `uat`) — **parziale: 1** (P2, ordine sì / colonne no) — **da fare:
+2** (P3, P5) — **in attesa di una decisione: 1** (A6).
 
-Punti non chiusi: **5 su 16**, e due di questi (P2 e A6) aspettano una risposta
-sua, non del codice. Restano da scrivere i due lavori grossi (P3, P5) e i sei
-export mancanti (P7).
+Punti non chiusi: **4 su 16**, e due di questi (P2 e A6) aspettano una risposta
+sua, non del codice. Restano da scrivere solo i due lavori grossi (P3, P5).
 
 ---
 
@@ -617,15 +616,49 @@ resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
   contemporanea, poi cancellati: ora tendina e riga "Persona" dicono la stessa
   cosa in entrambi i casi
 
-### Lotto 3 — Export mancanti
+### Lotto 3 — Export mancanti — ✅ fatto il 07/12/2026
 
-**3A. Esporta sulle altre sei tabelle** (P7) — *~1 giorno*
+**3A. Esporta sulle altre sei tabelle** (P7) — ✅ *fatto*
 
-L'infrastruttura c'è già (`lib/utils/csv.ts`), è lo stesso pulsante ripetuto:
-razze, servizi, prodotti, utenti, sedi/postazioni, turni.
+Commit `fd0d21d`. Il pulsante c'era su clienti, cani e agenda; ora è su tutte e
+nove le tabelle. Verificati uno per uno a video, confrontando il numero di righe
+del file con quelle a schermo:
 
-2D è fatto, quindi l'export degli utenti uscirà già nell'ordine deciso dal
-negozio: non c'è più niente da aspettare.
+| dove | file | colonne |
+|---|---|---|
+| Razze | `razze-<data>.csv` | Nome; **Taglia; Pelo** |
+| Servizi | `servizi-<data>.csv` | Nome; Tariffa base; Durata (min); Maggiorazione ogni 30 min |
+| Shop | `prodotti-<data>.csv` | Nome; Prezzo; Scorte (pz); Avviso |
+| Utenti | `utenti-<data>.csv` | Ordine; Nome; Username; Ruolo; Stato |
+| Sedi | `sedi-<data>.csv` | Nome; Indirizzo |
+| Postazioni | `postazioni-<sede>-<data>.csv` | Sede; Nome; Servizi; Stato |
+| Turni | `turni-<lunedì>_<domenica>.csv` | Collaboratore; Data; Giorno; Sede; Dalle; Alle; Tipo |
+
+Le scelte che non erano scontate:
+
+- **"Tariffa base", non "prezzo"**: è la parola che la tabella usa già, e il
+  prezzo vero esce dalla matrice pelo × taglia. Chiamarlo prezzo farebbe credere
+  che sia quello che il cliente paga
+- **Taglia prima del pelo** anche qui (P8), e le etichette sono quelle condivise:
+  prima la tabella delle razze se le riscriveva per conto suo
+- **L'ordine degli utenti** è quello deciso dal negozio (2D), non l'alfabeto
+- **Qualcosa esce più comodo nel file che a video**: le scorte come numero, con
+  l'avviso ("Esaurito", "Scorta bassa") in una colonna sua — in un foglio si
+  ordina e si filtra, un colore no — e la durata dei servizi in minuti, un numero
+  su cui si può contare
+- **Le postazioni** si esportano una sede per volta, dalla pagina della sede dove
+  si vedono. La sede sta dentro il file e nel nome del file
+- **I turni**: il file ricalca la griglia casella per casella. Dove c'è un turno
+  assegnato escono i turni; dove non c'è niente ma esiste una ricorrenza, a video
+  compare il suggerimento tratteggiato e nel file esce con "Da ricorrenza" nella
+  colonna Tipo. **Restano fuori** gli orari che la griglia propone solo perché il
+  negozio è aperto: sono un invito ad aggiungere un turno, non turni di qualcuno,
+  e metterli nel file significherebbe inventare turni che nessuno ha assegnato
+- il nome del file dei turni porta la settimana, non il giorno in cui si scarica:
+  di settimane se ne esportano più d'una e i file devono restare distinguibili
+
+Fuori ambito: la cassa dello shop (`CheckoutClient`) usa la stessa tabella ma è
+il banco di vendita, non un elenco da portare via.
 
 ### Lotto 4 — I due lavori grossi
 
@@ -658,15 +691,16 @@ stanno su `MIX`.
    il 07/12/2026, su `dev`
 2. ~~**Lotto 2** — 2A, 2C, 2D, 2B, le cose che si vedono subito~~ ✅ fatto
    il 07/12/2026, su `dev`
-3. **Rilascio su `uat`** — i due lotti in blocco: prima la migration 0010 sul
+3. ~~**Lotto 3** — export sulle tabelle che ne erano prive~~ ✅ fatto
+   il 07/12/2026, su `dev`
+4. **Rilascio su `uat`** — i tre lotti in blocco: prima la migration 0010 sul
    database di uat, poi il push (che fa partire il deploy da solo), e poi lui
    ripopola l'agenda da lì come chiede
-4. **Lotto 3** — export
 5. **Lotto 4** — i due grossi, con le bozze davanti
 6. **Lotto 5** — MIX, quando arrivano le sigle
 
-I due lotti hanno chiuso dieci punti (A1-A5, P1, P4, P8, P9, P10) e ne hanno
-portato uno a metà (P2). Restano aperti **cinque punti su sedici**, e due di
+I tre lotti hanno chiuso undici punti (A1-A5, P1, P4, P7, P8, P9, P10) e ne hanno
+portato uno a metà (P2). Restano aperti **quattro punti su sedici**, e due di
 quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene farlo
 adesso: è tutto quello che gli dà fastidio ogni giorno, e il lotto 4 non vale la
 pena aspettarlo.
