@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -155,11 +155,31 @@ interface ClientListProps {
 
 export function ClientList({ clients }: ClientListProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [formOpen, setFormOpen] = useState(false)
-  const [filterNome, setFilterNome] = useState('')
-  const [filterTelefono, setFilterTelefono] = useState('')
-  const [filterCane, setFilterCane] = useState('')
-  const [soloDatiMancanti, setSoloDatiMancanti] = useState(false)
+  // I filtri nascono da quello che c'e' nell'indirizzo, gia' al primo disegno:
+  // tornando indietro dalla scheda di un cliente l'elenco si ridisegna com'era,
+  // senza passare per un istante da "tutti i clienti" che sposterebbe anche la
+  // posizione della pagina. Per lo stesso motivo non e' un effetto.
+  const [filterNome, setFilterNome] = useState(() => searchParams.get('nome') ?? '')
+  const [filterTelefono, setFilterTelefono] = useState(() => searchParams.get('tel') ?? '')
+  const [filterCane, setFilterCane] = useState(() => searchParams.get('cane') ?? '')
+  const [soloDatiMancanti, setSoloDatiMancanti] = useState(() => searchParams.get('mancanti') === '1')
+
+  // L'indirizzo segue i filtri. Si riscrive la voce di cronologia corrente
+  // invece di aggiungerne una: altrimenti ogni lettera battuta diventerebbe un
+  // passo indietro da rifare. Si usa history del browser e non router.replace
+  // perche' quest'ultimo rifa' la pagina sul server, cioe' rilegge tutti i
+  // clienti a ogni tasto.
+  useEffect(() => {
+    const q = new URLSearchParams()
+    if (filterNome) q.set('nome', filterNome)
+    if (filterTelefono) q.set('tel', filterTelefono)
+    if (filterCane) q.set('cane', filterCane)
+    if (soloDatiMancanti) q.set('mancanti', '1')
+    const qs = q.toString()
+    window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}` : window.location.pathname)
+  }, [filterNome, filterTelefono, filterCane, soloDatiMancanti])
 
   const missingByClient = new Map(clients.map(c => [c.id, missingClientData(c)]))
   const clientiConDatiMancanti = clients.filter(c => (missingByClient.get(c.id) ?? []).length > 0).length
@@ -366,7 +386,7 @@ export function ClientList({ clients }: ClientListProps) {
                       // tutto rosso, senza piu' nessun contrasto. Il segnale lo danno
                       // l'avviso accanto al nome e i campi mancanti in rosso.
                       className="cursor-pointer"
-                      onClick={() => router.push(`/clients/${client.id}`)}
+                      onClick={() => router.push(`/clients/${client.id}?da=elenco`)}
                     >
                       <TableCell>
                         <Avatar className="size-9">
@@ -439,7 +459,7 @@ export function ClientList({ clients }: ClientListProps) {
                   key={client.id}
                   type="button"
                   className="flex w-full items-center gap-3 rounded-lg border border-border bg-card p-4 text-left shadow-sm transition-colors hover:bg-muted/50"
-                  onClick={() => router.push(`/clients/${client.id}`)}
+                  onClick={() => router.push(`/clients/${client.id}?da=elenco`)}
                 >
                   <Avatar className="size-10">
                     <AvatarFallback className="bg-primary/10 font-medium text-primary">

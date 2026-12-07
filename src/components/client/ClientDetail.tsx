@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   AlertDialog,
@@ -101,6 +101,17 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 export function ClientDetail({ client, notes, dogs, breeds, appointments, userRole }: ClientDetailProps) {
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Tornare all'elenco vuol dire tornare indietro, non ripartire da capo: i
+  // filtri e la posizione nella pagina sono quelli di prima. Vale pero' solo
+  // se da li' si e' arrivati: l'elenco lo segna aprendo la scheda. Da un link
+  // diretto, o arrivando da un'altra pagina, indietro porterebbe altrove, e
+  // allora si va all'elenco e basta.
+  function tornaIndietro() {
+    if (searchParams.get('da') === 'elenco') router.back()
+    else router.push('/clients')
+  }
   const [formOpen, setFormOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
 
@@ -126,7 +137,7 @@ export function ClientDetail({ client, notes, dogs, breeds, appointments, userRo
           variant="ghost"
           size="sm"
           className="px-2 text-muted-foreground hover:text-foreground"
-          onClick={() => router.push('/clients')}
+          onClick={tornaIndietro}
         >
           <ArrowLeft className="size-4 mr-1" />
           Clienti
