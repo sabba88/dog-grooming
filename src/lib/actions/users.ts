@@ -117,12 +117,12 @@ const userIdSchema = z.object({
 })
 
 /**
- * Sposta un collaboratore di un posto, scambiandolo con il vicino.
+ * Sposta un collaboratore di un posto e rinumera l'elenco intero (vedi sotto
+ * perche' non basta scambiare due numeri).
  *
- * Due aggiornamenti in fila e non una transazione: neon-http non fa
- * transazioni interattive, e il caso peggiore qui sono due persone con lo
- * stesso numero, che restano comunque in ordine alfabetico fra loro e si
- * risistemano con un altro clic.
+ * Gli aggiornamenti vanno in fila e non in una transazione: neon-http non fa
+ * transazioni interattive. Il caso peggiore e' una rinumerazione lasciata a
+ * meta', che si rimette a posto con un altro clic.
  */
 export const moveUser = authActionClient
   .schema(z.object({ userId: z.string().uuid(), direction: z.enum(['up', 'down']) }))

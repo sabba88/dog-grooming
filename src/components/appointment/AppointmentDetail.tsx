@@ -166,13 +166,24 @@ export function AppointmentDetail({
     },
   })
 
-  // Chiudendo senza confermare, la tendina torna a chi e' davvero assegnato:
-  // altrimenti resterebbe a video un nome che nessuno ha salvato, diverso dalla
-  // riga "Persona" li' sopra. Se si e' confermato, pendingReassignUserId e' gia'
-  // stato azzerato e qui non si tocca niente.
+  // Confermando, il dialogo si chiude da solo nello stesso clic: la chiusura
+  // arriva qui prima che il render successivo abbia azzerato
+  // pendingReassignUserId, e senza questo segnale la tendina tornerebbe
+  // indietro proprio mentre il salvataggio sta andando a buon fine. Un ref e'
+  // gia' aggiornato quando la chiusura arriva, lo stato no.
+  const confermaInCorso = useRef(false)
+
+  // Chiudendo senza confermare, invece, la tendina torna a chi e' davvero
+  // assegnato: altrimenti resterebbe a video un nome che nessuno ha salvato,
+  // diverso dalla riga "Persona" li' sopra.
   const handleOverlapOpenChange = (open: boolean) => {
     setOverlapOpen(open)
-    if (!open && pendingReassignUserId) {
+    if (open) return
+    if (confermaInCorso.current) {
+      confermaInCorso.current = false
+      return
+    }
+    if (pendingReassignUserId) {
       setPendingReassignUserId(null)
       setSelectedUserId(appointment?.userId ?? '')
     }
@@ -181,6 +192,7 @@ export function AppointmentDetail({
   const handleConfirmOverlap = () => {
     if (!pendingReassignUserId) return
     const userId = pendingReassignUserId
+    confermaInCorso.current = true
     setPendingReassignUserId(null)
     executeReassignStaff({ id: appointmentId, userId, allowOverlap: true })
   }

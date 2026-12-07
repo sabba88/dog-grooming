@@ -232,7 +232,7 @@ export function UserList({ users, currentUserId }: UserListProps) {
 
       {/* Mobile: Cards */}
       <div className="flex flex-col gap-3 md:hidden">
-        {users.map((user) => (
+        {users.map((user, i) => (
           <div
             key={user.id}
             className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4 shadow-sm"
@@ -269,6 +269,29 @@ export function UserList({ users, currentUserId }: UserListProps) {
               </div>
             </div>
             <div className="flex gap-2">
+              {/* Anche da telefono l'ordine si cambia: e' l'ordine delle colonne
+                  in agenda, e chi apre le utenze dal telefono non deve
+                  aspettare di essere al computer per sistemarlo. */}
+              <Button
+                variant="outline"
+                size="sm"
+                className="size-9 shrink-0 p-0"
+                onClick={() => execMove({ userId: user.id, direction: 'up' })}
+                disabled={i === 0 || isActionPending}
+                aria-label={`Sposta ${user.name} piu' su`}
+              >
+                <ChevronUp className="size-4" />
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                className="size-9 shrink-0 p-0"
+                onClick={() => execMove({ userId: user.id, direction: 'down' })}
+                disabled={i === users.length - 1 || isActionPending}
+                aria-label={`Sposta ${user.name} piu' giu'`}
+              >
+                <ChevronDown className="size-4" />
+              </Button>
               <Button
                 variant="outline"
                 size="sm"
