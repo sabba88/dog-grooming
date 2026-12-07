@@ -27,7 +27,7 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` = `origin/dev` | `d0d66f0`, **8 commit avanti di `uat`** | il lotto 1 e questo documento |
+| `dev` = `origin/dev` | **12 commit avanti di `uat`** | lotto 1, lotto 2 e questo documento |
 | `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
 | `main` (prod) | `1b2c87f` | **62 commit indietro** |
 
@@ -36,16 +36,20 @@ al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
 che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
 Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
 
-Il **lotto 1 invece no**: è su `dev`, pushato su `origin/dev` il 07/12, ma non
-su `uat`. Maurizio non lo vede finché non si rilascia.
+I **lotti 1 e 2 invece no**: sono su `dev`, pushati su `origin/dev` il 07/12, ma
+non su `uat`. Maurizio non li vede finché non si rilascia. E il lotto 2 porta una
+**migration**: vedi 2D.
 
 ---
 
 ## PROPOSTE
 
-### 1) Ordine collaboratori non alfabetico — ❌ DA FARE
+### 1) Ordine collaboratori non alfabetico — ✅ FATTO il 07/12 *(su `dev`)*
 
-L'ordine è alfabetico, e non c'è nessun campo per deciderlo.
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 2.
+
+L'ordine era alfabetico, e non c'era nessun campo per deciderlo.
 
 - `src/lib/db/schema.ts` — la tabella `users` non ha colonna di ordinamento
   (`sortOrder` / `display_order` non esistono in tutto il progetto)
@@ -60,9 +64,9 @@ L'ordine è alfabetico, e non c'è nessun campo per deciderlo.
 - nessun riordino lato client: niente `localeCompare` sui collaboratori in
   `components/schedule/`, `booking/`, `staff/`, `appointment/`
 
-Serve una migration.
+Serviva una migration: è la `0010` (vedi lotto 2, punto 2D).
 
-### 2) Stesso ordine su prenotazione e pianificazione — ❌ DA FARE
+### 2) Stesso ordine su prenotazione e pianificazione — 🟡 METÀ *(serve una sua risposta)*
 
 **Qui c'è una cosa da capire prima di scrivere codice.** Leggendo il codice,
 prenotazione e pianificazione usano **già lo stesso ordine alfabetico**: quindi
@@ -74,9 +78,11 @@ mostrano solo chi è in turno quel giorno
 mentre le tendine elencano tutti gli attivi. Cambiando il giorno cambia
 l'insieme, e quindi la posizione di ciascuno: sembra un ordine che balla.
 
-Sistemare il punto 1 dà un ordine stabile, ma **le colonne continueranno a
-spostarsi** quando qualcuno non è in turno, a meno che gli assenti non tengano
-comunque il loro posto. ⚠️ **Domanda ancora aperta.**
+Il punto 1 è fatto, quindi l'ordine adesso è stabile e deciso da lui. Ma **le
+colonne continuano a spostarsi** quando qualcuno non è in turno, perché il filtro
+non è stato toccato. ⚠️ **Domanda ancora aperta: la colonna di chi non è in
+turno sparisce (come adesso) o resta lì vuota?** Finché non risponde, metà del
+punto resta fuori.
 
 ### 3) Dividere lo slot settimanale per collaboratore — ❌ DA FARE (c'è un pezzo)
 
@@ -91,9 +97,12 @@ Il commit `dab8728` ha aggiunto la dimensione collaboratore come **colore**
 Quello che chiede lui — una fascia per collaboratore — è un ridisegno della
 griglia, non una rifinitura.
 
-### 4) Tendina collaboratore su chiusura appuntamento — ❌ DA FARE *(deciso)*
+### 4) Tendina collaboratore su chiusura appuntamento — ✅ FATTO il 07/12 *(su `dev`)*
 
-La tendina esiste, ma **non dove la chiede**:
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 2.
+
+La tendina esisteva, ma **non dove la chiede**:
 
 - `components/appointment/AppointmentDetail.tsx:357-389` — riga "Persona" col
   nome di chi era pianificato e il pulsante **Cambia** (o **Assegna**) che apre
@@ -104,11 +113,10 @@ La tendina esiste, ma **non dove la chiede**:
   `f3e5570`, cioè **molto prima** della richiesta: quando ha scritto il punto 4
   ce l'aveva già sotto gli occhi e non gli è bastata
 
-**Deciso:** si sposta dentro il riquadro di chiusura, accanto al prezzo, al
-momento in cui si conferma. È mezza giornata.
-
-> La tendina elenca i collaboratori in ordine alfabetico: quando si fa il punto 1
-> va ordinata anche questa.
+**Deciso, e fatto:** spostata dentro il riquadro di chiusura, prima del prezzo, al
+momento in cui si conferma. La nota lasciata qui — "ordinarla quando si fa il
+punto 1" — è stata chiusa insieme: ora elenca i collaboratori nell'ordine deciso
+dal negozio.
 
 ### 5) Saturazione delle giornate quando si riprogramma — ❌ DA FARE
 
@@ -153,9 +161,13 @@ Mancano, e nessuna ha il pulsante:
 
 L'infrastruttura c'è già (`lib/utils/csv.ts`): ogni tabella è poco lavoro.
 
-### 8) Invertire Pelo/Taglia — ❌ DA FARE *(ambito deciso: solo etichette)*
+### 8) Invertire Pelo/Taglia — ✅ FATTO il 07/12 *(solo etichette, su `dev`)*
 
-Oggi è sempre **Pelo prima, Taglia dopo**. Si inverte l'ordine di lettura:
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 2.
+
+Era sempre **Pelo prima, Taglia dopo**. L'ordine di lettura si è invertito qui
+(l'elenco era incompleto: mancava `AppointmentForm.tsx:829,844`):
 
 - `components/breed/BreedList.tsx:108-109` (colonne), `:163`, `:166`
 - `components/dog/DogsPage.tsx:65` (export), `:125` (colonna "Pelo / taglia"), `:49-54`
@@ -169,29 +181,38 @@ Oggi è sempre **Pelo prima, Taglia dopo**. Si inverte l'ordine di lettura:
 **asse della matrice prezzi** e non un'etichetta. La matrice **non si tocca**:
 invertirla toccherebbe il motore dei prezzi e i dati già configurati su UAT.
 
-### 9) Da clienti tornare indietro senza ripartire dall'inizio — ❌ DA FARE
+### 9) Da clienti tornare indietro senza ripartire dall'inizio — ✅ FATTO il 07/12 *(su `dev`)*
+
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 2.
 
 - `components/client/ClientList.tsx:158-162` — i filtri (nome, telefono, cane,
   "solo dati mancanti") stanno in `useState`, non nell'URL
 - `:360` e `:433` — si apre la scheda con `router.push('/clients/' + id)`
-- `components/client/ClientDetail.tsx` — nessun link "torna all'elenco"
+- `components/client/ClientDetail.tsx:129` — il ritorno "Clienti" c'è, ma fa
+  `router.push('/clients')`: una navigazione in avanti verso l'elenco vuoto, non
+  un passo indietro
 
 Quindi: apri un cliente, torni indietro, e l'elenco si rimonta da zero — filtri
 svuotati e scroll in cima. Non c'è impaginazione vera e propria: è l'elenco
 intero, per questo "tornare all'inizio" pesa.
 
-La correzione è portare i filtri nei `searchParams` dell'URL (così il tasto
-Indietro del browser li ripristina da solo) e aggiungere il ritorno esplicito
-dalla scheda.
+La correzione è stata portare i filtri nei `searchParams` dell'URL, così il tasto
+Indietro del browser li ripristina da solo, e far tornare indietro davvero il
+ritorno della scheda.
 
-### 10) Ingrandire i caratteri delle tabelle — ❌ DA FARE
+### 10) Ingrandire i caratteri delle tabelle — ✅ FATTO il 07/12 *(su `dev`)*
 
-- `components/ui/table.tsx:15` — ancora `text-sm` (14px)
+> **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
+> che è stato fatto, e come, sta nel piano al lotto 2.
+
+- `components/ui/table.tsx:15` — era `text-sm` (14px)
 - il restyle (`ee1296d`, `0b49793`) **non ha toccato questo file**:
   `git log ee1296d^..HEAD -- src/components/ui/table.tsx` non restituisce niente
 
-Essendo il componente condiviso, si alza in un punto solo e vale per tutte le
-tabelle. Da fare guardando che l'agenda regga: lì lo spazio è contato.
+Essendo il componente condiviso si è alzato in un punto solo, e vale per tutte le
+tabelle. Il timore sull'agenda si è rivelato infondato: pianificazione e griglia
+settimanale non usano quel componente.
 
 ---
 
@@ -344,16 +365,16 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 
 | | punto | stato |
 |---|---|---|
-| P1 | ordine collaboratori | ❌ da fare |
-| P2 | stesso ordine ovunque | ❌ da fare (con P1) — 1 domanda aperta |
+| P1 | ordine collaboratori | ✅ fatto *(07/12, su `dev`)* |
+| P2 | stesso ordine ovunque | 🟡 ordine fatto, colonne no — 1 domanda aperta |
 | P3 | slot diviso per collaboratore | ❌ da fare |
-| P4 | tendina nel riquadro di chiusura | ❌ da fare *(deciso)* |
+| P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `dev`)* |
 | P5 | saturazione in riprogrammazione | ❌ da fare |
 | P6 | doppia tendina ricerca cliente | ✅ fatto (tre campi) |
 | P7 | export altre tabelle | 🟡 3 fatte, 6 da fare |
-| P8 | invertire Pelo/Taglia | ❌ da fare *(solo etichette)* |
-| P9 | tornare indietro da clienti | ❌ da fare |
-| P10 | caratteri più grandi | ❌ da fare |
+| P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `dev`)* |
+| P9 | tornare indietro da clienti | ✅ fatto *(07/12, su `dev`)* |
+| P10 | caratteri più grandi | ✅ fatto *(07/12, su `dev`)* |
 | A1 | durata prenotazione↔pianificazione | ✅ fatto *(07/12, su dev)* |
 | A2 | postazione non porta tempo/servizio | ✅ fatto *(07/12, su dev)* |
 | A3 | cliente + cane in un giro | ✅ fatto *(07/12, su dev)* |
@@ -361,12 +382,13 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | A5 | ricerca telefono | ✅ fatto *(07/12, su dev)* |
 | A6 | razze MIX | ⚠️ serve decisione |
 
-**Fatto: 6** (P6 da prima; A1, A2, A3, A4, A5 il 07/12, su `dev` e non ancora su
-`uat`) — **parziale: 1** (P7) — **da fare: 8** (P1, P2, P3, P4, P5, P8, P9, P10)
-— **in attesa di una decisione: 1** (A6).
+**Fatto: 11** (P6 da prima; A1-A5 e P1, P4, P8, P9, P10 il 07/12, su `dev` e non
+ancora su `uat`) — **parziale: 2** (P7 export, P2 ordine sì / colonne no) — **da
+fare: 2** (P3, P5) — **in attesa di una decisione: 1** (A6).
 
-Punti non chiusi: **10 su 16**. Tutte e sei le ANOMALIE sono chiuse tranne A6,
-che aspetta una risposta sua: è il blocco che lo rallentava ogni giorno.
+Punti non chiusi: **5 su 16**, e due di questi (P2 e A6) aspettano una risposta
+sua, non del codice. Restano da scrivere i due lavori grossi (P3, P5) e i sei
+export mancanti (P7).
 
 ---
 
@@ -472,41 +494,108 @@ Verificato a video, tutti e quattro i casi:
   già esiste in `QuickDogForm`
 - il cane resta facoltativo: chi vuole salvare solo il cliente deve poterlo fare
 
-### Lotto 2 — Le cose piccole che si vedono subito
+### Lotto 2 — Le cose piccole che si vedono subito — ✅ fatto il 07/12/2026
 
-**2A. Caratteri più grandi e Pelo/Taglia invertiti** (P10, P8) — *~1 giorno*
+Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Su `dev`,
+pushati su `origin/dev`, non su `uat`.
 
-Si fanno insieme perché toccano le stesse tabelle.
+| | punto | commit |
+|---|---|---|
+| 2A | caratteri delle tabelle e Taglia prima del Pelo | `09ba2c3` |
+| 2C | dall'elenco clienti si torna dov'eri | `b9ad84a` |
+| 2D | ordine dei collaboratori | `90bdeb2` |
+| 2B | tendina collaboratore nella chiusura | `5b863b1` |
 
-- `components/ui/table.tsx:15` — da `text-sm` a `text-base`, in un punto solo
-- controllare che agenda e griglia settimanale reggano: lì lo spazio è contato,
-  se serve si eccettuano quelle due
-- invertire Pelo/Taglia nei file elencati al punto 8 — **senza toccare la matrice
-  prezzi** (`ServiceForm.tsx:296`)
+`npx tsc --noEmit` pulito, 52 test verdi, `npm run build` passato. Eslint: nessun
+errore nuovo (restano un errore e tredici avvisi preesistenti, in file non
+toccati — `ui/sidebar.tsx` e `queries/dashboard.ts`).
 
-**2B. Tendina collaboratore nel riquadro di chiusura** (P4) — *~mezza giornata*
+**⚠️ Questo lotto porta una migration.** Al rilascio su `uat`, prima del deploy:
 
-- spostare il blocco "Persona" (`AppointmentDetail.tsx:357-389`) dentro il
-  riquadro di chiusura, accanto alla conferma del prezzo
-- da fare dopo 2D, così esce già nell'ordine giusto
+```
+npm run db:sql:uat drizzle/0010_ordine_collaboratori.sql
+```
 
-**2C. Tornare indietro da clienti** (P9) — *~mezza giornata*
+`drizzle-kit push` **non basta**: crea la colonna ma non la riempie, e
+resterebbero tutti a zero, cioè di nuovo in ordine alfabetico a pari merito.
 
-- i quattro filtri di `ClientList` dai `useState` ai `searchParams` dell'URL
-- così il tasto Indietro del browser li ripristina da solo, senza altro lavoro
-- aggiungere "torna all'elenco" in `ClientDetail`
+**2A. Caratteri più grandi e Taglia prima del Pelo** (P10, P8) — ✅ *fatto*
 
-**2D. Ordine dei collaboratori** (P1, P2) — *~1 giorno, con migration*
+- `components/ui/table.tsx` — il corpo da `text-sm` a `text-base` (14 → 16px)
+- l'avvertenza sull'agenda non serviva: pianificazione e griglia settimanale
+  **non usano** `ui/table`, quindi il cambio tocca solo i nove elenchi
+- intestazioni di colonna: una regola sola nel componente. Sei file su nove se la
+  riscrivevano uguale (`text-xs` muto, dal restyle) e tre no: col corpo più
+  grande quella differenza si vedeva. Ora è nel componente e le ripetizioni sono
+  sparite
+- testo secondario dentro le righe da 12 a 14px; restano a 12 la pastiglia dei
+  dati mancanti e le iniziali dell'avatar, che si dimensionano col cerchio
+- larghezza: l'elenco clienti occupa 46px in più (1285 → 1331). A 1440 non
+  deborda; sotto i 1330 scorre in orizzontale, **come già faceva prima**
+- Taglia prima del Pelo in elenchi, schede, export, form e maggiorazioni. **La
+  matrice prezzi no** (`ServiceForm.tsx:296`): lì il pelo è un asse, non
+  un'etichetta
+- l'elenco dei file del punto 8 era incompleto: mancava
+  `AppointmentForm.tsx:829,844` (il suggerimento prezzo)
+- due trappole trovate strada facendo: nell'export dei clienti le colonne si
+  prendevano **per posizione** dalla stessa funzione che disegna la riga
+  (`ClientList.tsx:213`), quindi invertire solo quella avrebbe messo la taglia
+  sotto l'intestazione "Pelo" senza che niente se ne accorgesse — verificato
+  scaricando i due CSV; e nel suggerimento prezzo un cane con la sola taglia
+  mostrava `(prezzo: · Taglia Media)`, col separatore attaccato davanti
 
-- migration: `users.sort_order integer not null default 0`
-- popolarla con l'ordine alfabetico attuale, così nessuno vede cambiare niente
-  finché lui non decide l'ordine
-- riordino in Impostazioni → Utenti (frecce su/giù, non drag & drop: si usa poco
-  e il drag costa di più)
-- cambiare le **tre** query elencate al punto 1 →
-  `orderBy(asc(users.sortOrder), asc(users.name))`
-- il secondo criterio alfabetico evita un ordine casuale fra chi ha lo stesso numero
-- ⚠️ se gli assenti devono tenere il posto in colonna, qui ci va anche quello
+**2C. Tornare indietro da clienti** (P9) — ✅ *fatto*
+
+- i quattro filtri stanno nell'indirizzo (`?nome=&tel=&cane=&mancanti=1`) e
+  l'elenco li legge **già al primo disegno**, non da un effetto: altrimenti per
+  un istante si vedrebbe l'elenco intero e la pagina si riposizionerebbe
+- l'indirizzo si riscrive al posto della voce corrente (`history.replaceState`),
+  non ne aggiunge una: ogni lettera battuta sarebbe stata un passo indietro da
+  rifare. Verificato: battere due caratteri non allunga la cronologia
+- non `router.replace`, che rifarebbe la pagina sul server rileggendo 947 clienti
+  a ogni tasto
+- il ritorno "Clienti" nella scheda **c'era già** (il punto 9 qui sopra diceva di
+  no): faceva però `router.push('/clients')`, cioè ripartiva in avanti
+  sull'elenco vuoto. Ora torna indietro davvero, ma solo se da lì si è arrivati —
+  l'elenco lo segna aprendo la scheda (`?da=elenco`). Da un link diretto, dove
+  indietro porterebbe altrove, va all'elenco
+- verificato: filtro "A", 110 righe, scorro a 1800px, apro un cliente, torno →
+  110 righe, filtro "A", di nuovo a 1800px. Vale sia col tasto Indietro del
+  browser sia col ritorno della scheda
+- da sapere: nome, telefono e nome del cane finiscono ora nell'indirizzo e quindi
+  nella cronologia del browser
+
+**2D. Ordine dei collaboratori** (P1, P2 a metà) — ✅ *fatto, con migration*
+
+- `drizzle/0010_ordine_collaboratori.sql`: `users.sort_order`, riempita con
+  l'ordine alfabetico di adesso e un conteggio per ogni tenant, così il giorno in
+  cui la colonna arriva **non cambia niente a video**
+- applicata sul database di **sviluppo**, non su uat (vedi il riquadro sopra)
+- le tre query del punto 1 ordinano per `sort_order` e poi per nome
+- in Impostazioni → Utenti due frecce spostano di un posto. Lo spostamento
+  **rinumera l'elenco intero** invece di scambiare due numeri: con buchi o numeri
+  ripetuti lo scambio avrebbe spostato anche persone che nessuno ha toccato
+- chi viene creato adesso prende l'ultimo posto: col solo `default 0` ogni
+  collaboratore nuovo sarebbe comparso **davanti a tutti** in agenda
+- niente frecce nelle schede mobili di quella pagina: l'ordine si legge, si
+  cambia da desktop
+- ⚠️ **P2 resta a metà.** Il filtro delle colonne di chi non è in turno
+  (`ScheduleGrid.tsx:151`) non è stato toccato: è la sua domanda ancora aperta, e
+  finché non risponde le colonne continuano a spostarsi di giorno in giorno
+- verificato: sposto Nicola in cima e l'elenco del personale e la tendina del
+  collaboratore escono nello stesso ordine (poi rimesso alfabetico su dev)
+
+**2B. Tendina collaboratore nella chiusura** (P4) — ✅ *fatto*
+
+- la tendina è nel riquadro di chiusura, prima del prezzo, e **si salva
+  scegliendo**: un secondo bottone accanto a "Conferma e chiudi" ne avrebbe
+  confuso il ruolo. La conferma per le sovrapposizioni continua a comparire
+- nel corpo "Persona" resta in **sola lettura**, con servizio, postazione e
+  orario. Serve: ad appuntamento chiuso il riquadro mostra la chiusura al posto
+  della tendina, e senza quella riga non si saprebbe più chi ha fatto il cane
+- verificato su un appuntamento di prova, poi cancellato: tendina nell'ordine
+  nuovo, scelgo Federica, si salva da sola, la riga in alto la segue, e a chiuso
+  "Persona Federica" è ancora lì
 
 ### Lotto 3 — Export mancanti
 
@@ -515,7 +604,8 @@ Si fanno insieme perché toccano le stesse tabelle.
 L'infrastruttura c'è già (`lib/utils/csv.ts`), è lo stesso pulsante ripetuto:
 razze, servizi, prodotti, utenti, sedi/postazioni, turni.
 
-Da fare dopo 2D, così l'export degli utenti esce già nell'ordine giusto.
+2D è fatto, quindi l'export degli utenti uscirà già nell'ordine deciso dal
+negozio: non c'è più niente da aspettare.
 
 ### Lotto 4 — I due lavori grossi
 
@@ -546,15 +636,26 @@ stanno su `MIX`.
 
 1. ~~**Lotto 1** — 1A, 1B, 1C, 1D, 1E, le anomalie che lo rallentano~~ ✅ fatto
    il 07/12/2026, su `dev`
-2. **Lotto 2** (2A, 2C, 2D; 2B dopo 2D) — si vedono subito, costano poco
-3. **Lotto 3** — export
-4. **Lotto 4** — i due grossi, con le bozze davanti
-5. **Lotto 5** — MIX, quando arrivano le sigle
+2. ~~**Lotto 2** — 2A, 2C, 2D, 2B, le cose che si vedono subito~~ ✅ fatto
+   il 07/12/2026, su `dev`
+3. **Rilascio su `uat`** — i due lotti in blocco, con la migration 0010 prima del
+   deploy, e poi lui ripopola l'agenda da lì come chiede
+4. **Lotto 3** — export
+5. **Lotto 4** — i due grossi, con le bozze davanti
+6. **Lotto 5** — MIX, quando arrivano le sigle
 
-Il lotto 1 ha già chiuso 5 punti (A1, A2, A3, A4, A5). Il lotto 2 ne chiude altri
-6 (P1, P2, P4, P8, P9, P10) in circa una settimana. Vale la pena portare i due
-lotti su `uat` in blocco e fargli ripopolare l'agenda da lì, come chiede, senza
-aspettare il lotto 4.
+I due lotti hanno chiuso dieci punti (A1-A5, P1, P4, P8, P9, P10) e ne hanno
+portato uno a metà (P2). Restano aperti **cinque punti su sedici**, e due di
+quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene farlo
+adesso: è tutto quello che gli dà fastidio ogni giorno, e il lotto 4 non vale la
+pena aspettarlo.
+
+**Le due domande da fargli**, perché sbloccano P2 e A6:
+
+- i collaboratori che non sono in turno quel giorno: la colonna sparisce (come
+  adesso) o resta lì vuota?
+- razze MIX: quali sigle vuole — tutte e quindici (3 peli × 5 taglie) o solo
+  quelle che usa davvero?
 
 ### Vecchi punti ancora aperti (mail 16-17/09/2026)
 
