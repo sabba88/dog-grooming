@@ -167,9 +167,15 @@ export function ClientList({ clients }: ClientListProps) {
   const filteredClients = clients.filter(c => {
     if (soloDatiMancanti && (missingByClient.get(c.id) ?? []).length === 0) return false
     // Nomi per inizio di parola: cercando "ola" non deve uscire "Lola".
-    // Il telefono resta per frammento, di un numero si ricorda spesso un pezzo.
+    // Il telefono per sequenza iniziale, come la ricerca del form appuntamento:
+    // "335" trova 3357882094, "788" no. Guarda tutti e tre i recapiti, altrimenti
+    // un cliente raggiungibile dalla tendina qui non si troverebbe.
     if (!matchesWordPrefix(c.nominativo, filterNome)) return false
-    if (filterTelefono.trim() && !c.phone.includes(filterTelefono.trim())) return false
+    if (filterTelefono.trim()) {
+      const cercato = filterTelefono.trim()
+      const recapiti = [c.phone, c.phone2, c.phone3]
+      if (!recapiti.some((r) => r?.startsWith(cercato))) return false
+    }
     if (!matchesWordPrefix(c.dogNames, filterCane)) return false
     return true
   })

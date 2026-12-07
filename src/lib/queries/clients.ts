@@ -222,9 +222,12 @@ export async function searchClientsWithDogs(
   }
 
   if (telefono.length >= SEARCH_MIN_CHARS) {
-    // Il telefono si cerca per frammento: di un numero si ricorda spesso solo un pezzo
-    // centrale, e il prefisso puo' essere scritto in tanti modi.
-    const phonePattern = `%${telefono}%`
+    // Il telefono si cerca per sequenza iniziale, non per frammento: "335" trova
+    // 3357882094, "788" no (segnalato da Maurizio come anomalia, 12/2026).
+    // Verificato sui dati di uat prima di cambiarlo: 1102 numeri, nessuno con
+    // spazi, prefisso internazionale o separatori, quindi il confronto
+    // dall'inizio non ne taglia fuori nessuno e non serve normalizzare.
+    const phonePattern = `${telefono}%`
     const perTelefono = or(
       ilike(clients.phone, phonePattern),
       ilike(clients.phone2, phonePattern),
