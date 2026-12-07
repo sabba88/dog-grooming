@@ -414,7 +414,9 @@ export function ClientList({ clients }: ClientListProps) {
                           <div className="flex flex-col gap-1">
                             {client.dogs.map(dog => (
                               <div key={dog.id} className="flex items-baseline gap-1.5">
-                                <Badge variant="secondary" className="font-normal">{dog.name}</Badge>
+                                {/* text-sm: la pastiglia di suo sta a 12px e il nome del cane sarebbe
+                                    finito piu' piccolo della riga che lo descrive. */}
+                                <Badge variant="secondary" className="text-sm font-normal">{dog.name}</Badge>
                                 <DogDetails dog={dog} />
                               </div>
                             ))}

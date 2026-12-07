@@ -153,18 +153,29 @@ export function AppointmentDetail({
           return
         }
         toast.error(data.error.message)
+        setSelectedUserId(appointment?.userId ?? '')
         return
       }
       toast.success('Collaboratore aggiornato')
       loadDetail({ id: appointmentId })
       onUpdated?.()
     },
-    onError: () => toast.error('Errore durante il salvataggio'),
+    onError: () => {
+      toast.error('Errore durante il salvataggio')
+      setSelectedUserId(appointment?.userId ?? '')
+    },
   })
 
+  // Chiudendo senza confermare, la tendina torna a chi e' davvero assegnato:
+  // altrimenti resterebbe a video un nome che nessuno ha salvato, diverso dalla
+  // riga "Persona" li' sopra. Se si e' confermato, pendingReassignUserId e' gia'
+  // stato azzerato e qui non si tocca niente.
   const handleOverlapOpenChange = (open: boolean) => {
     setOverlapOpen(open)
-    if (!open) setPendingReassignUserId(null)
+    if (!open && pendingReassignUserId) {
+      setPendingReassignUserId(null)
+      setSelectedUserId(appointment?.userId ?? '')
+    }
   }
 
   const handleConfirmOverlap = () => {
