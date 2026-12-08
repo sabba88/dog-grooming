@@ -29,24 +29,33 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 |---|---|---|
 | `uat` = `origin/uat` | `cd981d4` | lotti 1, 2, 3 e 4A: è quello che vede Maurizio |
 | `dev` | `cd981d4` + questo documento | **nessun codice in più di `uat`** |
-| `main` (prod) | `1b2c87f` | **85 commit indietro** |
+| `main` (prod) | `1b2c87f` | indietro di `git rev-list --count origin/main..origin/uat` commit |
 
 **Rilasciato su `uat` l'08/12/2026.** Nell'ordine che conta: prima la migration
 `0010` sul database di uat, poi il push, che fa partire il deploy Vercel da solo.
-Il deploy è **Ready** e la pagina di login si apre senza errori:
+Il deploy è **Ready** e la pagina di login si disegna senza errori:
 <https://dog-grooming-git-uat-samuele-sabbatinis-projects.vercel.app>
 
 Quindi Maurizio adesso vede tutto quello che qui sotto è marcato fatto: il
 restyle grafico, la ricerca a tre campi, gli slot gialli e l'export di prima, e i
-lotti 1, 2, 3 e 4A. Quello che **non** è stato verificato: il giro delle
-schermate da dentro, con un utente vero. Il deploy è andato e il login risponde,
-le singole funzioni su uat no.
+lotti 1, 2, 3 e 4A.
+
+**Quello che non è stato verificato, e conviene fare per primo: entrare.** La
+pagina di login si disegna, ma *accedere* non è stato provato, ed è proprio lì
+che si vedrebbe l'unico guaio possibile di questo rilascio: la `select()` su
+tutte le colonne di `lib/auth/auth.ts:23` tocca `users` solo quando qualcuno
+tenta l'accesso. La migration è stata eseguita sul database scritto in
+`.env.uat` (`ep-floral-bread`), mentre il `DATABASE_URL` che usa il deploy sta
+dentro Vercel ed è cifrato: non si rilegge, quindi **che siano lo stesso
+database non è dimostrato**, solo molto probabile. Un accesso riuscito su uat lo
+dimostra in due secondi. Se invece l'accesso fallisce, è quello: la stessa
+migration va eseguita sul database che usa Vercel.
 
 ---
 
 ## PROPOSTE
 
-### 1) Ordine collaboratori non alfabetico — ✅ FATTO il 07/12 *(su `dev`)*
+### 1) Ordine collaboratori non alfabetico — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 2.
@@ -99,7 +108,7 @@ Il commit `dab8728` ha aggiunto la dimensione collaboratore come **colore**
 Quello che chiede lui — una fascia per collaboratore — è un ridisegno della
 griglia, non una rifinitura.
 
-### 4) Tendina collaboratore su chiusura appuntamento — ✅ FATTO il 07/12 *(su `dev`)*
+### 4) Tendina collaboratore su chiusura appuntamento — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 2.
@@ -120,7 +129,7 @@ momento in cui si conferma. La nota lasciata qui — "ordinarla quando si fa il
 punto 1" — è stata chiusa insieme: ora elenca i collaboratori nell'ordine deciso
 dal negozio.
 
-### 5) Saturazione delle giornate quando si riprogramma — ✅ FATTO il 07/12 *(su `dev`)* — 1 domanda aperta
+### 5) Saturazione delle giornate quando si riprogramma — ✅ FATTO il 07/12 *(su `uat` dall'08/12)* — 1 domanda aperta
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 4A.
@@ -153,7 +162,7 @@ Lui scrive "credo sia stato fatto": fatto, e meglio di come lo chiedeva.
 
 Stesso componente in "Nuovo Appuntamento" e in "Nuova prenotazione".
 
-### 7) Esporta in Excel anche le altre tabelle — ✅ FATTO il 07/12 *(su `dev`)*
+### 7) Esporta in Excel anche le altre tabelle — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 3.
@@ -176,7 +185,7 @@ Mancano, e nessuna ha il pulsante:
 
 L'infrastruttura c'è già (`lib/utils/csv.ts`): ogni tabella è poco lavoro.
 
-### 8) Invertire Pelo/Taglia — ✅ FATTO il 07/12 *(solo etichette, su `dev`)*
+### 8) Invertire Pelo/Taglia — ✅ FATTO il 07/12 *(solo etichette, su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 2.
@@ -196,7 +205,7 @@ Era sempre **Pelo prima, Taglia dopo**. L'ordine di lettura si è invertito qui
 **asse della matrice prezzi** e non un'etichetta. La matrice **non si tocca**:
 invertirla toccherebbe il motore dei prezzi e i dati già configurati su UAT.
 
-### 9) Da clienti tornare indietro senza ripartire dall'inizio — ✅ FATTO il 07/12 *(su `dev`)*
+### 9) Da clienti tornare indietro senza ripartire dall'inizio — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 2.
@@ -216,7 +225,7 @@ La correzione è stata portare i filtri nei `searchParams` dell'URL, così il ta
 Indietro del browser li ripristina da solo, e far tornare indietro davvero il
 ritorno della scheda.
 
-### 10) Ingrandire i caratteri delle tabelle — ✅ FATTO il 07/12 *(su `dev`)*
+### 10) Ingrandire i caratteri delle tabelle — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 > **Com'era prima del 07/12.** Qui sotto resta la fotografia di partenza; quello
 > che è stato fatto, e come, sta nel piano al lotto 2.
@@ -233,7 +242,7 @@ settimanale non usano quel componente.
 
 ## ANOMALIE
 
-### 1) La durata ipotizzata in prenotazione deve restare in pianificazione — ✅ FATTO il 07/12 *(su `dev`)*
+### 1) La durata ipotizzata in prenotazione deve restare in pianificazione — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 Il passaggio dei dati **funziona**: la prenotazione salva durata e servizio
 sull'appuntamento (`lib/actions/bookings.ts:105-117`), e in pianificazione il
@@ -273,7 +282,7 @@ difetto**:
 Quindi il "viceversa" **è già a posto**, e l'anomalia 1 si chiude con la sola
 correzione della durata.
 
-### 2) Mettendo la postazione non si porta dietro tempo e servizio — ✅ FATTO il 07/12 *(su `dev`)*
+### 2) Mettendo la postazione non si porta dietro tempo e servizio — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 Il percorso è il pulsante **"Posiziona" del vassoio "Da pianificare"**.
 
@@ -310,7 +319,7 @@ lo stesso `AppointmentForm` in `mode="edit"` con gli `initialValues` che
 `AppointmentDetail.tsx:269-290` costruisce già, invece di far partire la posa
 interattiva.
 
-### 3) Da clienti, inserire anche il cane senza fare due giri — ✅ FATTO il 07/12 *(su `dev`)*
+### 3) Da clienti, inserire anche il cane senza fare due giri — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 - `components/client/ClientForm.tsx` — non contiene nessun campo del cane
 
@@ -318,7 +327,7 @@ Il "cliente + cane in un colpo solo" esiste **solo** nel percorso appuntamento
 (`QuickClientForm.tsx` + `QuickDogForm.tsx`). Lui dice "su clienti", quindi
 quello non conta: va portato nella scheda di `/clients`.
 
-### 4) Cliente senza telefono: fai completare tutto il resto — ✅ FATTO il 07/12 *(su `dev`)*
+### 4) Cliente senza telefono: fai completare tutto il resto — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 - ✅ in **creazione** telefono e nominativo possono restare vuoti:
   `lib/validations/clients.ts:5-19` (`optionalNominativo`, `optionalPhone`), col
@@ -334,7 +343,7 @@ esattamente "fai completare comunque tutti gli altri inserimenti".
 Correzione piccola: in `updateClientSchema` rendere facoltativi gli stessi due
 campi che lo sono in creazione, tenendo la segnalazione.
 
-### 5) Ricerca per numero di telefono — ✅ FATTO il 07/12 *(su `dev`)*
+### 5) Ricerca per numero di telefono — ✅ FATTO il 07/12 *(su `uat` dall'08/12)*
 
 Oggi il telefono si cerca **per frammento** ("contiene"), scelta deliberata del
 commit `5ffa99a`. Maurizio la segnala come anomalia e vuole il match **dalla
@@ -380,16 +389,16 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 
 | | punto | stato |
 |---|---|---|
-| P1 | ordine collaboratori | ✅ fatto *(07/12, su `dev`)* |
+| P1 | ordine collaboratori | ✅ fatto *(07/12, su `uat` dall'08/12)* |
 | P2 | stesso ordine ovunque | 🟡 ordine fatto, colonne no — 1 domanda aperta |
 | P3 | slot diviso per collaboratore | ❌ da fare |
-| P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `dev`)* |
-| P5 | saturazione in riprogrammazione | ✅ fatto *(07/12, su `dev`)* — 1 domanda sull'ambito |
+| P4 | tendina nel riquadro di chiusura | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| P5 | saturazione in riprogrammazione | ✅ fatto *(07/12, su `uat` dall'08/12)* — 1 domanda sull'ambito |
 | P6 | doppia tendina ricerca cliente | ✅ fatto (tre campi) |
-| P7 | export altre tabelle | ✅ fatto *(07/12, su `dev`)* |
-| P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `dev`)* |
-| P9 | tornare indietro da clienti | ✅ fatto *(07/12, su `dev`)* |
-| P10 | caratteri più grandi | ✅ fatto *(07/12, su `dev`)* |
+| P7 | export altre tabelle | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| P9 | tornare indietro da clienti | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| P10 | caratteri più grandi | ✅ fatto *(07/12, su `uat` dall'08/12)* |
 | A1 | durata prenotazione↔pianificazione | ✅ fatto *(07/12, su dev)* |
 | A2 | postazione non porta tempo/servizio | ✅ fatto *(07/12, su dev)* |
 | A3 | cliente + cane in un giro | ✅ fatto *(07/12, su dev)* |
@@ -687,7 +696,7 @@ il banco di vendita, non un elenco da portare via.
 
 ### Lotto 4 — I due lavori grossi — 🟡 4A fatto il 07/12/2026, 4B no
 
-**4A. Saturazione nella riprogrammazione** (P5) — ✅ fatto il 07/12/2026, su `dev`
+**4A. Saturazione nella riprogrammazione** (P5) — ✅ fatto il 07/12/2026, su `uat` dall'08/12
 
 "Ripeti appuntamento" non apre più il form su una data secca: apre la settimana
 della proposta con lo stesso semaforo della prenotazione, e il form viene dopo.
@@ -762,16 +771,16 @@ stanno su `MIX`.
 ## Ordine consigliato
 
 1. ~~**Lotto 1** — 1A, 1B, 1C, 1D, 1E, le anomalie che lo rallentano~~ ✅ fatto
-   il 07/12/2026, su `dev`
+   il 07/12/2026, su `uat` dall'08/12
 2. ~~**Lotto 2** — 2A, 2C, 2D, 2B, le cose che si vedono subito~~ ✅ fatto
-   il 07/12/2026, su `dev`
+   il 07/12/2026, su `uat` dall'08/12
 3. ~~**Lotto 3** — export sulle tabelle che ne erano prive~~ ✅ fatto
-   il 07/12/2026, su `dev`
+   il 07/12/2026, su `uat` dall'08/12
 4. ~~**Rilascio su `uat`** — i quattro lotti in blocco: prima la migration 0010
    sul database di uat, poi il push (che fa partire il deploy da solo)~~ ✅ fatto
    l'08/12/2026; da qui lui ripopola l'agenda come chiede
-5. ~~**Lotto 4A** — saturazione quando si riprogramma~~ ✅ fatto il 07/12/2026,
-   su `dev`
+5. ~~**Lotto 4A** — saturazione quando si riprogramma~~ ✅ fatto il 07/12/2026, su
+   `uat` dall'08/12
 6. **Lotto 4B** — P3, il più grosso, con le bozze davanti
 7. **Lotto 5** — MIX, quando arrivano le sigle
 
