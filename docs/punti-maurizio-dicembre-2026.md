@@ -27,19 +27,20 @@ colonne di chi non è in turno (P2). Nessuna delle due blocca il lotto 1.
 
 | ramo | HEAD | cosa c'è |
 |---|---|---|
-| `dev` | **avanti di `uat`** | lotti 1, 2, 3 e 4A e questo documento |
-| `uat` = `origin/uat` | `5ac0f70` | tutto il lavoro di prima |
-| `main` (prod) | `1b2c87f` | **62 commit indietro** |
+| `uat` = `origin/uat` | `cd981d4` | lotti 1, 2, 3 e 4A: è quello che vede Maurizio |
+| `dev` | `cd981d4` + questo documento | **nessun codice in più di `uat`** |
+| `main` (prod) | `1b2c87f` | **85 commit indietro** |
 
-Fino a `5ac0f70` il lavoro è **pushato su `uat`**: il deploy Vercel parte da solo
-al push su quel ramo, ma **che sia andato non l'ho verificato**. Quindi quello
-che qui sotto è marcato fatto *da prima del 07/12* dovrebbe già essere visibile a
-Maurizio: restyle grafico, ricerca a tre campi, slot gialli, export.
+**Rilasciato su `uat` l'08/12/2026.** Nell'ordine che conta: prima la migration
+`0010` sul database di uat, poi il push, che fa partire il deploy Vercel da solo.
+Il deploy è **Ready** e la pagina di login si apre senza errori:
+<https://dog-grooming-git-uat-samuele-sabbatinis-projects.vercel.app>
 
-I **lotti 1, 2, 3 e 4A invece no**: sono su `dev`, **non su `uat`**, quindi Maurizio
-non vede niente finché non si rilascia. Per sapere quanto `dev` è avanti:
-`git rev-list --count origin/uat..dev`. E il lotto 2 porta una **migration**:
-vedi 2D.
+Quindi Maurizio adesso vede tutto quello che qui sotto è marcato fatto: il
+restyle grafico, la ricerca a tre campi, gli slot gialli e l'export di prima, e i
+lotti 1, 2, 3 e 4A. Quello che **non** è stato verificato: il giro delle
+schermate da dentro, con un utente vero. Il deploy è andato e il login risponde,
+le singole funzioni su uat no.
 
 ---
 
@@ -523,8 +524,11 @@ Tutti e quattro i blocchi, verificati a video sul database di sviluppo. Su `dev`
 errore nuovo (restano un errore e tredici avvisi preesistenti, in file non
 toccati — `ui/sidebar.tsx` e `queries/dashboard.ts`).
 
-**⚠️ Questo lotto porta una migration, e va fatta PRIMA del push su `uat`.**
-È l'unica dei quattro lotti: il 3 e il 4A non toccano il database.
+**⚠️ Questo lotto porta una migration.** Su `uat` è stata **eseguita
+l'08/12/2026, prima del push** (colonna creata e riempita, i quattro utenti
+numerati da 1 a 4 nell'ordine alfabetico di allora: a video non cambia niente
+finché non è lui a decidere l'ordine). **Su `main` va rifatta, sempre prima del
+push.** È l'unica dei quattro lotti: il 3 e il 4A non toccano il database.
 
 ```
 npm run db:sql:uat drizzle/0010_ordine_collaboratori.sql
@@ -763,9 +767,9 @@ stanno su `MIX`.
    il 07/12/2026, su `dev`
 3. ~~**Lotto 3** — export sulle tabelle che ne erano prive~~ ✅ fatto
    il 07/12/2026, su `dev`
-4. **Rilascio su `uat`** — i quattro lotti in blocco: prima la migration 0010 sul
-   database di uat, poi il push (che fa partire il deploy da solo), e poi lui
-   ripopola l'agenda da lì come chiede
+4. ~~**Rilascio su `uat`** — i quattro lotti in blocco: prima la migration 0010
+   sul database di uat, poi il push (che fa partire il deploy da solo)~~ ✅ fatto
+   l'08/12/2026; da qui lui ripopola l'agenda come chiede
 5. ~~**Lotto 4A** — saturazione quando si riprogramma~~ ✅ fatto il 07/12/2026,
    su `dev`
 6. **Lotto 4B** — P3, il più grosso, con le bozze davanti
@@ -773,9 +777,9 @@ stanno su `MIX`.
 
 I quattro lotti hanno chiuso dodici punti (A1-A5, P1, P4, P5, P7, P8, P9, P10) e
 ne hanno portato uno a metà (P2). Restano aperti **tre punti su sedici**, e due
-di quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` conviene
-farlo adesso: è tutto quello che gli dà fastidio ogni giorno, e il 4B non vale la
-pena aspettarlo.
+di quelli (P2 e A6) aspettano una risposta sua. Il rilascio su `uat` è stato
+fatto l'08/12/2026 senza aspettare il 4B: era già tutto quello che gli dà
+fastidio ogni giorno.
 
 **Le tre domande da fargli**: due sbloccano P2 e A6, la terza dice se il punto 5
 è chiuso davvero:
