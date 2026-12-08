@@ -400,15 +400,15 @@ E serve guardare quante righe MIX ci sono nei suoi dati.
 | P8 | invertire Pelo/Taglia | ✅ fatto *(07/12, su `uat` dall'08/12)* |
 | P9 | tornare indietro da clienti | ✅ fatto *(07/12, su `uat` dall'08/12)* |
 | P10 | caratteri più grandi | ✅ fatto *(07/12, su `uat` dall'08/12)* |
-| A1 | durata prenotazione↔pianificazione | ✅ fatto *(07/12, su dev)* |
-| A2 | postazione non porta tempo/servizio | ✅ fatto *(07/12, su dev)* |
-| A3 | cliente + cane in un giro | ✅ fatto *(07/12, su dev)* |
-| A4 | cliente senza telefono | ✅ fatto *(07/12, su dev)* |
-| A5 | ricerca telefono | ✅ fatto *(07/12, su dev)* |
+| A1 | durata prenotazione↔pianificazione | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| A2 | postazione non porta tempo/servizio | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| A3 | cliente + cane in un giro | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| A4 | cliente senza telefono | ✅ fatto *(07/12, su `uat` dall'08/12)* |
+| A5 | ricerca telefono | ✅ fatto *(07/12, su `uat` dall'08/12)* |
 | A6 | razze MIX | ⚠️ serve decisione |
 
-**Fatto: 13** (P6 da prima; A1-A5 e P1, P4, P5, P7, P8, P9, P10 il 07/12, su
-`dev` e non ancora su `uat`) — **parziale: 1** (P2, ordine sì / colonne no) —
+**Fatto: 13** (P6 da prima; A1-A5 e P1, P4, P5, P7, P8, P9, P10 il 07/12,
+rilasciati su `uat` l'08/12) — **parziale: 1** (P2, ordine sì / colonne no) —
 **da fare: 1** (P3) — **in attesa di una decisione: 1** (A6).
 
 Punti non chiusi: **3 su 16**, e due di questi (P2 e A6) aspettano una risposta
