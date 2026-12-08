@@ -40,16 +40,17 @@ Quindi Maurizio adesso vede tutto quello che qui sotto è marcato fatto: il
 restyle grafico, la ricerca a tre campi, gli slot gialli e l'export di prima, e i
 lotti 1, 2, 3 e 4A.
 
-**Quello che non è stato verificato, e conviene fare per primo: entrare.** La
-pagina di login si disegna, ma *accedere* non è stato provato, ed è proprio lì
-che si vedrebbe l'unico guaio possibile di questo rilascio: la `select()` su
-tutte le colonne di `lib/auth/auth.ts:23` tocca `users` solo quando qualcuno
-tenta l'accesso. La migration è stata eseguita sul database scritto in
-`.env.uat` (`ep-floral-bread`), mentre il `DATABASE_URL` che usa il deploy sta
-dentro Vercel ed è cifrato: non si rilegge, quindi **che siano lo stesso
-database non è dimostrato**, solo molto probabile. Un accesso riuscito su uat lo
-dimostra in due secondi. Se invece l'accesso fallisce, è quello: la stessa
-migration va eseguita sul database che usa Vercel.
+**L'accesso su uat funziona**: provato da Samuele l'08/12/2026, subito dopo il
+deploy. Era l'unica prova che contasse davvero, perché la `select()` su tutte le
+colonne di `lib/auth/auth.ts:23` tocca `users` solo quando qualcuno tenta
+l'accesso. Entrare dimostra due cose in un colpo: che la colonna `sort_order`
+c'è, e che il database scritto in `.env.uat` (`ep-floral-bread`) — quello su cui
+è stata eseguita la migration — è lo stesso che usa il deploy. Dall'esterno non
+si poteva sapere: il `DATABASE_URL` di Vercel è cifrato e non si rilegge.
+
+Resta non verificato il giro delle singole schermate **su uat**: sono state
+provate a video in locale, non là. Il rilascio regge, le funzioni una per una
+le vedrà lui.
 
 ---
 
